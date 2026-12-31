@@ -717,3 +717,125 @@ Nothing else in the app changed.
   file list. NOT proven here: the chip reading 5 on Victor's real
   phone with the rebuilt pack v5 imported — it rides along with
   owed-check #0 in STATE.md.
+
+## Phase 5 — La Ruta, Cobertura, and reliable prep (2026-12-31; shell 4 → 5; pack v6)
+
+Victor's three charges, in his words: the companion needs *a diagram
+of the events*; a way to be sure *we're running the book chapter by
+chapter, not blindspoted or missing important stuff*; and *a more
+reliable way to prep* — with the suspicion that *inefficient wording*
+is part of what's bothering him. This phase answers all three, in the
+app and in a new pack.
+
+**La Ruta (new view, seventh tab).** The event diagram, drawn only
+from the pack's new `ruta` layer — a pack without one gets an honest
+empty state, never a fake map. At the top, the book's spine: the five
+chapters as nodes on the arc strip (the Carnival sealed as played,
+Hither lit as current). Below, the chapter diagram: Hither's seven
+event/location nodes on the red thread, in the book's order — the
+Queen's Way, the Tower, Telemy Hill (a spur off the Tower), the
+Tollway, the O'-Wells, Downfall, and the Cottage (a spur off
+Downfall). Each node wears its state seal — jugado / esta noche /
+disponible / cortado / pendiente — the party marker sits on the
+Tower ("están aquí"), and tonight's beats ride their nodes as ★
+chips. Tapping a node opens its sheet: what the book puts there
+(2–4 tight lines from the research), who is there, what it plants
+for later, and the state control — states are rulings, stored in
+the pack. Pre-set in pack v6, as facts only: the Carnival played,
+the arrival by the Queen's Way jugado, the party AT the Tower, and
+the six beats mapped (Apertura/Torre/Cierre → the Tower, Cruce →
+the Tollway and the O'-Wells, Downfall → Downfall, La sombra → the
+Cottage). Telemy is disponible — the errand exists; whether tonight
+runs it is Victor's call, so the diagram doesn't make it.
+
+**Cobertura (new section inside El Libro).** The anti-blindspot
+ledger. At the top, the ARC WATCH: the three keys to freeing
+Zybilna (the horn, the true name, the poem and the Cauldron) and
+the ten Hither seeds from the research appendix, each a plantable
+checkbox with its reason attached — the watch is campaign-level
+data, not tied to any chapter, so it carries forward as chapters
+change. Below, the chapter inventories: Hither's canonical 23
+(locations, encounters, NPCs, secrets, objects, plots, and Victor's
+two canon items), every entry carrying a state — en la mesa /
+adaptado / cortado con intención / pendiente / jugado — editable
+in its sheet. The header line does the accounting in words
+("Hither: 1 jugados · 3 adaptados · 19 pendientes"); a chapter is
+covered when pendientes = 0, and the line says so. Nothing from
+the book can now be silently absent: it is either on the table,
+adapted, cut on purpose, played, or visibly pending. Thither (8)
+and Yon (7) ride along as skeleton inventories, every entry
+pendiente and the sections tagged "esqueleto", so the habit exists
+before those chapters open. Pre-set states, facts only: the
+arrival jugado; Bavlorna, la enfermedad and los mementos adaptado
+(their v5 element states — Victor's recorded adaptations, not new
+decisions). Everything else pendiente; the watch all unplanted —
+including the horn, whose home is still Victor's to decide.
+
+**Reliable prep + the wording pass.** Each stage now names its job
+in one verb-first line under its name — Panorama *Decide qué pasa,
+en orden*; Tejer *Mueve hilos, secretos y trasfondos a los tiempos*;
+Tesoro *Asigna el botín de la noche*; Mapas *Elige el mapa de cada
+tiempo*; Detalle *Deja cada tiempo listo para narrar*; Mesa
+*Comprueba que la noche está lista* — the metaphor stays in the
+name, the instruction is the line. The beat briefs are rewritten
+in pack v6 to a fixed three-line spec — **Qué pasa / Qué cuesta /
+Qué siembra** — rendered as three labeled lines on the Panorama
+card (the v5 prose brief stays in the pack and still renders for
+packs without `brief3`; no event changed, the six briefs are the
+v5 briefs re-cut, not re-written). And Mesa gains **Listo para la
+mesa**: six self-computing lines — every beat decided; every NPC
+tonight with a want and a voice (the pack's cast gains `want`;
+the gate names whoever lacks either); a map chosen for every beat
+that asks for one (naming the unchosen); the choosable secrets all
+decided; the opening recap written (a recap still wearing its
+[BORRADOR marker names itself in red); the closing hook going.
+Each line is green or names its gap in red. It informs, never
+locks: the door into En vivo renders identically under a red gate
+(harness-asserted).
+
+**Wording cuts worth naming** (the sweep beyond the trabajos and
+brief3): Panorama's beat-list label — "Los tiempos de la noche, en
+orden — decide cuáles van" → "Los tiempos, en orden: decide cuáles
+van"; Mesa's empty summary — a 23-word sentence → "Sin decisiones
+aún: lee el panorama, teje los hilos y detalla los tiempos."; the
+Tesoro swap note — 30 words → 19, same content ("Renombra o
+reescribe la sugerencia: la original queda guardada y la tarjeta
+se marca como cambiada."). The EN strings were cut in step.
+
+**Verification**
+
+- Smoke harness: 386 checks, 0 failures — run twice, identical
+  (319 prior + §24's 67: ruta renders from the layer and degrades
+  without it — spine, spurs, party marker, tonight's lit beats,
+  the node sheet, a state ruling's round-trip; cobertura's
+  accounting checked against an independent recount per chapter,
+  the covered/not-covered line both ways, watch + item round-trips;
+  brief3 on v6 cards and its absence on v5; the six trabajos at
+  ≤8 words; the gate on a fresh v6 pack — only the cast line
+  green — and on a fully decided clone — all six green — with the
+  En vivo door rendered under the red gate; pack v5 still imports
+  and renders all seven views). §24 derives its expectations from
+  the pack data at runtime, per the §23 pattern.
+- Spoiler grep (word-boundary, 192 pack-derived proper-name
+  tokens) over `docs/`: zero proper-name hits; the only flags are
+  generic Spanish UI words that occur inside name strings, the
+  owner's first name in code comments (house style since Phase 1),
+  and "Beyond" from the "D&D Beyond Maps" platform name, as in
+  Phases 4/4.2/4.5/4.6. A direct grep for campaign proper names
+  over `docs/` is likewise zero. (The workshop files under `_work/`
+  carry pack names in test fixtures and prose, as they always
+  have — they are never served.)
+- `docs/index.html` is 117,779 B against the 120,000 B pin —
+  headroom is now 2,221 B; the next feature phase should expect
+  the split conversation. Version trio: version.json 5,
+  SHELL_VERSION 5, worker cache dmc-shell-v5.
+- Pack v6 (`build-pack-v6.py`, outside the repo) verifies itself
+  the v5 way: every section outside the intended changes is
+  byte-identical to v5, every decision still null, the beat→node
+  map and the cobertura pre-sets asserted in the builder.
+- NOT proven here: the Ruta diagram's feel on Victor's phone
+  (does the thread read as a journey at 360 px? do the spurs read
+  as branches?), the gate's honesty against his real prep for
+  Jan 3, and the three-line brief's legibility at table distance.
+  These ride into STATE.md's owed-check #0 — his Saturday pilot
+  walks the new system end to end.

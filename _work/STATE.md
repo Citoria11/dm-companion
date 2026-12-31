@@ -4,10 +4,11 @@ Facts only. Every work brief starts here.
 
 ## Now
 
-- **Shell 4** (Phase 4, 2026-12-30 — the staged prep flow). The number lives ONLY in
+- **Shell 5** (Phase 5, 2026-12-31 — La Ruta, Cobertura, reliable
+  prep). The number lives ONLY in
   `docs/version.json`; `SHELL_VERSION` (index.html) and the worker CACHE name
   (sw.js) must match it — the smoke harness checks the trio.
-- **Six views:** Preparación, En vivo, El Libro, **Arcos**, Cofre, Sesiones.
+- **Seven views:** Preparación, En vivo, **Ruta**, El Libro, **Arcos**, Cofre, Sesiones.
 - **Preparación is a staged journey (Phase 4):** a stage rail — Panorama →
   Tejer → Tesoro → Mapas → Detalle → Mesa — over one document whose red thread
   now carries a knot per STAGE, sealing as that stage's decisions complete.
@@ -51,7 +52,7 @@ Facts only. Every work brief starts here.
   and watch values DISPLAY as wrapped reading text and EDIT in the sheet,
   and a recovered thing wears a crimson wax-seal stamp in display mode. Arcos are thread cards: serif
   premise, stitched seed checkboxes, state as a seal, detail in the sheet.
-- **Current pack: v5** (`~/workspace/dm-companion-pack/pack-2027-01-03-v5.json`,
+- **Pack v5** (`~/workspace/dm-companion-pack/pack-2027-01-03-v5.json`,
   built by `build-pack-v5.py` from v4) — everything in v4, with Panorama's
   writing calibrated per Phase 4.4 (pack-only; no app changes): the
   `orientation` is a true orientation (187 chars, two lines — where the
@@ -69,6 +70,42 @@ Facts only. Every work brief starts here.
   source: the cast array was never the roster. The app now resolves
   the count in order: `npcNames` → legacy `npcs` (v3/v4, line still
   renders) → the 4.5 derivation as fallback → "—".
+- **Phase 5 (2026-12-31; shell 5; pack v6):** three builds. (1) **La
+  Ruta** — a new view: the book's spine (five chapters; Carnival
+  played, Hither current) over the chapter's event diagram, drawn
+  ONLY from the pack's `ruta` layer (seven Hither nodes on the red
+  thread, Telemy and the Cottage as branch spurs, state seals
+  jugado/esta-noche/disponible/cortado/pendiente, the party marker
+  on the Tower, tonight's beats as ★ chips; node detail + the state
+  ruling live in the bottom sheet). A pack without the layer gets
+  an honest empty state — no fake diagram. (2) **Cobertura** — a
+  section inside El Libro, from the pack's `cobertura` layer: the
+  ARC WATCH (the three keys to freeing Zybilna + the ten Hither
+  seeds, plantable checkboxes, campaign-level data) over the
+  chapter inventories (Hither 23 deep; Thither 8 / Yon 7 marked
+  skeleton), every item carrying mesa/adaptado/cortado/pendiente/
+  jugado, editable in its sheet, with a header line that counts
+  the accounting in words — covered ⇔ pendientes = 0. (3)
+  **Reliable prep:** every stage wears a one-line verb-first
+  *trabajo* under its name; beat briefs render the pack's `brief3`
+  (Qué pasa / Qué cuesta / Qué siembra) when present, the prose
+  brief otherwise; the cast gains `want` (deseo); and Mesa carries
+  **Listo para la mesa** — six self-computing gate lines (beats
+  decided · cast want+voice · maps chosen · secrets decided ·
+  recap written, a [BORRADOR recap names itself · closing hook
+  going), each green or naming its gap in red. It informs, never
+  locks: the En vivo door renders identically under a red gate.
+  `docs/index.html` is 117,779 B — 2,221 B under the pin; the
+  next feature phase should expect the split conversation.
+- **Current pack: v6** (`~/workspace/dm-companion-pack/pack-2027-01-03-v6.json`,
+  built by `build-pack-v6.py` from v5) — everything in v5, plus
+  per-beat `brief3`, per-cast `want`, and the `ruta` + `cobertura`
+  layers. Pre-set states are facts only (Carnival played; Queen's
+  Way jugado; party at the Tower; tonight's beats mapped to nodes;
+  Bavlorna/enfermedad/mementos adaptado from their v5 element
+  states); every prep decision still null, the watch all
+  unplanted. v5 stays importable and degrades honestly in the
+  new views.
 - **Pack v4** (`pack-2027-01-03-v4.json`, built by `build-pack-v4.py`
   from v3) — everything in v3, with Panorama
   rewritten per Phase 4.3: the 3-paragraph overview replaced by a 2–3 line
@@ -86,12 +123,18 @@ Facts only. Every work brief starts here.
   beats get briefs from their forecast notes and derived who's-in).
 - **Repo:** `Citoria11/dm-companion` (created via the browser route after the
   connector's 403; local: this folder). Pushes go through the connector.
-- **PUSHED (2026-12-31):** Phases 4.4 + 4.5 + 4.6 pushed to
-  `Citoria11/dm-companion` main ("DM Companion v4.5/4.6 — NPC count
-  restored + notes sync"): `docs/index.html`,
+- **Phase 5 push (2026-12-31):** pushed to `Citoria11/dm-companion`
+  main — "DM Companion v5 — La Ruta, Cobertura, reliable prep" —
+  read back byte-identical and live-verified (shell 5 serving on
+  the Pages door). The first attempt's write-approval card timed
+  out unanswered and did not land; Victor approved the retry in
+  chat the same evening. Files: `docs/index.html`,
+  `docs/version.json`, `docs/sw.js`, `_work/harness/smoke.js`,
+  `_work/BUILD-NOTES.md`, `_work/STATE.md`.
+  (Earlier, same day: Phases 4.4 + 4.5 + 4.6 pushed — `docs/index.html`,
   `_work/harness/smoke.js`, `_work/BUILD-NOTES.md`, `_work/STATE.md`.
-  (Pack files live outside the repo and are not part of any push;
-  pack v5 was rebuilt in place with `npcNames`.)
+  Pack files live outside the repo and are not part of any push;
+  pack v6 was built alongside, in the pack folder.)
 - **Served tree = `docs/` only** (GitHub Pages serves /docs). Everything else
   (`_work/`) is the workshop and is never served.
 - **Live URL:** https://citoria11.github.io/dm-companion/
@@ -128,7 +171,7 @@ Facts only. Every work brief starts here.
 
 ## The rig (_work/harness/)
 
-- `node _work/harness/smoke.js` — 319 checks: boot/import render of all six
+- `node _work/harness/smoke.js` — 386 checks: boot/import render of all seven
   views, spotlight glow logic, pack round-trip (incl. arc edits), publish-bundle
   gate, version trio, size pin, grimoire token sanity (biblioteca hexes stay
   out), fold persistence across imports, the "Esta noche" card's date logic,
@@ -164,7 +207,15 @@ Facts only. Every work brief starts here.
   render; the v4 regression — roster count + rendered line; the 4.5
   beats/cast derivation kept as the fallback for a fixture with
   neither field, its expectation derived in-test from the pack's own
-  cast list, never a literal; and the sourceless fallback to "—").
+  cast list, never a literal; and the sourceless fallback to "—");
+  Phase 5: §24 — La Ruta renders from the pack layer and degrades
+  without it (spine, spurs, party marker, tonight's lit beats, node
+  sheet, a state ruling's round-trip), Cobertura's accounting
+  against an independent recount (covered ⇔ pendientes = 0, both
+  ways), watch/item round-trips, brief3 on v6 and its absence on
+  v5, the six trabajos at ≤8 words, and the Mesa gate on a fresh
+  v6 pack (only the cast line green) and a fully decided clone
+  (all green), with the En vivo door rendered under a red gate.
   jsdom is borrowed from the biblioteca harness's node_modules (absolute path).
 - Run it twice before any push (playbook rule).
 
@@ -201,6 +252,20 @@ Facts only. Every work brief starts here.
    `npcNames` count — no roster line above the beats) instead of the
    "—" the roster field's removal left behind, and instead of the 1
    Phase 4.5's cast-matching derivation briefly produced.
+0c. **(Phase 5) La Ruta + Cobertura + the gate, on the real phone:**
+   with pack v6 imported on the S25 — the Ruta diagram at 360 px:
+   does the red thread read as a journey, do the Telemy/Cottage
+   spurs read as branches rather than detours in the list, are the
+   state seals legible at a glance, does the node sheet open/close
+   by thumb without losing the diagram's scroll? Cobertura: does
+   the accounting line read as an answer ("what's still pending?")
+   rather than a report, and is ruling an item's state from its
+   sheet one-thumb work? The gate: during the real Jan 3 prep, do
+   its red lines name the true gaps (his recap draft, the undecided
+   beats) without nagging — and does the three-line brief
+   (Qué pasa / Qué cuesta / Qué siembra) read faster than the v5
+   prose at table distance? His Saturday pilot verdict covers all
+   of this; nothing in Phase 5 is proven until he walks it.
 0b. **(Phase 3 + 3.1) Victor's own readability verdict + the Cofre
    re-check:** Victor reads a full prep session on the S25 in both schemes —
    serif at the default 17px and at his chosen letter step, parchment in

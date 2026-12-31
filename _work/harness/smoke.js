@@ -727,5 +727,171 @@ ok(w.document.querySelector('[data-stage="panorama"] .statchip b').textContent =
   "no npcNames, no roster and no beats: the NPC chip falls back to —");
 w.close();
 
+/* 24 — Phase 5: La Ruta (the event diagram), Cobertura (the anti-
+   blindspot accounting), the three-line brief, the stage trabajos
+   and the Listo para la mesa gate. Every expectation is derived
+   from the pack data at runtime — no campaign literals here. */
+const PACK6 = JSON.parse(fs.readFileSync("/home/hatch/workspace/dm-companion-pack/pack-2027-01-03-v6.json", "utf8"));
+ok(PACK6.meta.packVersion === 6 && PACK6.ruta && PACK6.cobertura, "pack v6 carries the ruta + cobertura layers");
+ok(PACK6.forecast.beats.every(b => b.brief3 && b.brief3.pasa && b.brief3.cuesta && b.brief3.siembra),
+  "pack v6: every beat carries the three-line brief");
+ok(PACK6.cast.every(c => c.want && c.lever), "pack v6: every cast member carries a want and a voice lever");
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK6))) === true, "pack v6 imports");
+/* — La Ruta renders from the layer — */
+w.DMC.state.tab = "ruta"; w.DMC._render();
+const R6 = PACK6.ruta;
+ok(w.document.querySelectorAll("#sec-r0 .arc .node").length === R6.chapters.length,
+  "ruta spine renders one chip per book chapter (" + R6.chapters.length + ")");
+ok(w.document.querySelectorAll("#sec-r0 .arc .node.here").length === 1, "ruta spine lights exactly the current chapter");
+ok(w.document.querySelectorAll("#sec-r0 .arc .node.played").length ===
+   R6.chapters.filter(c => c.state === "jugado").length, "ruta spine seals the played chapters");
+const nodeCards = w.document.querySelectorAll(".rnode");
+ok(nodeCards.length === R6.nodes.length, "ruta diagram renders one card per node (" + R6.nodes.length + ")");
+ok(w.document.querySelectorAll(".rnode.branch").length === R6.nodes.filter(n => n.branchOf).length,
+  "branch nodes render as spurs (" + R6.nodes.filter(n => n.branchOf).length + ")");
+const partyIdx = R6.nodes.findIndex(n => n.id === R6.partyAt);
+ok(nodeCards[partyIdx] && nodeCards[partyIdx].classList.contains("here") &&
+   nodeCards[partyIdx].textContent.includes("La compañía está aquí"),
+  "the party marker sits on the party's node");
+R6.nodes.forEach((n, i) => {
+  (n.beats || []).forEach(bid => {
+    const bt = PACK6.forecast.beats.find(b => b.id === bid);
+    ok(nodeCards[i].textContent.includes(bt.title), "node " + n.id + " lights tonight's beat: " + bid);
+  });
+});
+/* the node sheet carries the book, the cast and the ruling control */
+w.DMC.openSheet("ruta", partyIdx, null);
+const rSheet = w.document.getElementById("sheetBody");
+ok(rSheet.textContent.includes(R6.nodes[partyIdx].book.slice(0, 40)), "ruta sheet shows what the book puts there");
+ok(rSheet.querySelector("select[data-bind='ruta.nodes." + partyIdx + ".state']") !== null,
+  "ruta sheet offers the state ruling control");
+w.DMC.closeSheet();
+/* a node state ruling round-trips */
+w.DMC.state.data.ruta.nodes[1].state = "cortado";
+const expRuta = JSON.parse(JSON.stringify(w.DMC.state.data));
+w.close();
+w = boot();
+ok(w.DMC.importPack(expRuta) === true, "pack with a ruta ruling re-imports");
+w.DMC.state.tab = "ruta"; w.DMC._render();
+ok(w.document.querySelectorAll(".rnode")[1].classList.contains("cut"), "the cut ruling renders on the node");
+ok(w.DMC.state.data.ruta.nodes[1].state === "cortado", "the ruta ruling survives the round-trip");
+w.close();
+/* — degradation: pack v5 has neither layer — */
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK5))) === true, "pack v5 imports (Phase 5 degradation)");
+w.DMC.state.tab = "ruta"; w.DMC._render();
+ok(w.document.querySelectorAll(".rnode").length === 0 &&
+   w.document.getElementById("main").textContent.includes("aún no trae la ruta"),
+  "no ruta layer: honest empty state, no fake diagram");
+w.DMC.state.tab = "book"; w.DMC._render();
+ok(w.document.querySelector("#sec-b2") !== null &&
+   w.document.querySelector("#sec-b2").textContent.includes("aún no trae la cobertura") &&
+   w.document.querySelectorAll(".covrow").length === 0,
+  "no cobertura layer: the section reports empty, invents no inventory");
+for (const tab of ["prep", "live", "arcs", "vault", "sessions"]) {
+  w.DMC.state.tab = tab; w.DMC._render();
+  ok(w.document.getElementById("main").textContent.length > 100, "v5 pack still renders view: " + tab);
+}
+w.close();
+/* — Cobertura: the accounting math — */
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK6))) === true, "pack v6 imports (cobertura)");
+w.DMC.state.tab = "book"; w.DMC._render();
+const COV6 = PACK6.cobertura;
+ok(w.document.querySelectorAll(".watchrow").length === COV6.watch.length,
+  "arc watch renders one row per key/seed (" + COV6.watch.length + ")");
+ok(w.document.querySelectorAll(".watchrow input:checked").length === 0, "fresh pack: nothing planted yet");
+const covLines = w.document.querySelectorAll("#sec-b2 .covline");
+ok(covLines.length === COV6.chapters.length, "one accounting line per chapter");
+COV6.chapters.forEach((ch, ci) => {
+  const counts = w.DMC.coberturaCounts(w.DMC.state.data.cobertura.chapters[ci]);
+  const recount = {};
+  ch.items.forEach(it => { recount[it.state] = (recount[it.state] || 0) + 1; });
+  ok(JSON.stringify(counts) === JSON.stringify(Object.assign(
+    { jugado: 0, mesa: 0, adaptado: 0, cortado: 0, pendiente: 0 }, recount)),
+    "coberturaCounts matches an independent recount for " + ch.id);
+  const line = covLines[ci].textContent;
+  Object.keys(recount).forEach(st => {
+    const lbl = { mesa: "en la mesa", adaptado: "adaptados", cortado: "cortados con intención",
+                  pendiente: "pendientes", jugado: "jugados" }[st];
+    ok(line.includes(recount[st] + " " + lbl), ch.id + " line counts " + recount[st] + " " + lbl);
+  });
+  ok(!line.includes("capítulo cubierto"), ch.id + " is not covered while anything is pendiente");
+});
+const hithIdx = COV6.chapters.findIndex(c => c.id === "hither");
+ok(w.document.querySelectorAll("#sec-b2 .covrow").length ===
+   COV6.chapters.reduce((n, c) => n + c.items.length, 0), "every inventory item renders a row");
+/* ruling every Hither item covers the chapter */
+w.DMC.state.data.cobertura.chapters[hithIdx].items.forEach(it => { it.state = "mesa"; });
+w.DMC._render();
+const covLines2 = w.document.querySelectorAll("#sec-b2 .covline");
+ok(covLines2[hithIdx].textContent.includes("capítulo cubierto"),
+  "pendientes = 0: the chapter reads covered");
+ok(covLines2[hithIdx].textContent.includes(
+  COV6.chapters[hithIdx].items.length + " en la mesa"), "the covered line counts them all on the table");
+/* a watch planting + an item ruling round-trip */
+w.DMC.state.data.cobertura.watch[0].planted = true;
+const expCov = JSON.parse(JSON.stringify(w.DMC.state.data));
+w.close();
+w = boot();
+ok(w.DMC.importPack(expCov) === true, "pack with cobertura rulings re-imports");
+ok(w.DMC.state.data.cobertura.watch[0].planted === true, "the planting survives the round-trip");
+ok(w.DMC.state.data.cobertura.chapters[hithIdx].items.every(it => it.state === "mesa"),
+  "the item rulings survive the round-trip");
+w.close();
+/* — the three-line brief on the Panorama cards — */
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK6))) === true, "pack v6 imports (brief3)");
+w.DMC.state.tab = "prep"; w.DMC._render();
+const b3 = w.document.querySelectorAll('[data-stage="panorama"] .bc-brief3');
+ok(b3.length === PACK6.forecast.beats.length, "every v6 beat card renders the three-line brief");
+ok(Array.from(b3).every(el => el.querySelectorAll("p").length === 3 &&
+   el.textContent.includes("Qué pasa") && el.textContent.includes("Qué cuesta") &&
+   el.textContent.includes("Qué siembra")), "each brief3 carries its three fixed lines");
+ok(w.document.querySelectorAll('[data-stage="panorama"] .bc-brief').length === 0,
+  "brief3 replaces the prose brief on v6 cards");
+/* — the stage trabajos — */
+const works = Array.from(w.document.querySelectorAll(".stagework")).map(el => el.textContent);
+ok(works.length === 6, "each of the six stages names its job");
+ok(works[0] === "Decide qué pasa, en orden" && works[5] === "Comprueba que la noche está lista",
+  "the trabajos are the verb-first lines (Panorama … Mesa)");
+ok(works.every(x => x.split(/\s+/).length <= 8), "no trabajo runs past eight words");
+w.close();
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK5))) === true, "pack v5 imports (brief fallback)");
+w.DMC.state.tab = "prep"; w.DMC._render();
+ok(w.document.querySelectorAll('[data-stage="panorama"] .bc-brief3').length === 0 &&
+   w.document.querySelectorAll('[data-stage="panorama"] .bc-brief').length === PACK5.forecast.beats.length,
+  "v5 cards keep the prose brief — brief3 is additive, never required");
+w.close();
+/* — LISTO PARA LA MESA: the gate computes, and never locks — */
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK6))) === true, "pack v6 imports (gate)");
+w.DMC.state.tab = "prep"; w.DMC._render();
+const gate0 = w.DMC.mesaGate();
+ok(gate0.length === 6, "the gate has six lines");
+ok(gate0.map(g => g.ok).join(",") === "false,true,false,false,false,false",
+  "fresh v6 pack: only the cast line is green — beats, maps, secrets, recap and hook all name what's missing");
+const mesaSec = w.document.querySelector('[data-stage="mesa"]');
+ok(mesaSec.querySelectorAll(".gate .gl").length === 6 &&
+   mesaSec.querySelectorAll(".gate .gl.ok").length === 1 &&
+   mesaSec.querySelectorAll(".gate .gl.bad").length === 5,
+  "the gate renders green/red lines on Mesa");
+ok(mesaSec.querySelector('[data-act="tab"][data-id="live"]') !== null,
+  "the door into En vivo renders under a red gate — the gate informs, never locks");
+const DEC = JSON.parse(JSON.stringify(PACK6));
+DEC.forecast.beats.forEach(b => { b.inclusion = "in"; });
+DEC.prep.weave.forEach(c => { if (c.kind === "secret") { c.decision = "in"; c.beat = DEC.forecast.beats[0].id; } });
+DEC.prep.maps.forEach(m => { m.decision = "in"; });
+DEC.recap = "La compañía despertó en Hither, al pie de la torre, con la niebla por techo y una testigo mirando.";
+w.DMC.importPack(DEC);
+const gate1 = w.DMC.mesaGate();
+ok(gate1.every(g => g.ok), "a fully decided pack turns every gate line green");
+w.DMC.state.tab = "prep"; w.DMC._render();
+ok(w.document.querySelector('[data-stage="mesa"]').querySelectorAll(".gate .gl.ok").length === 6,
+  "Mesa renders six green lines on the decided pack");
+w.close();
+
 console.log("SMOKE: " + pass + " pass, " + fail + " fail");
 process.exit(fail ? 1 : 0);

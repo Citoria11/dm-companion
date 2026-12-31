@@ -295,6 +295,54 @@ footer{color:var(--ink-dim);font-size:11px;text-align:center;padding:8px 0 2px}
 .wchip.loot{border-color:var(--ember);color:var(--ember)}
 .step-head h3.sub{font-size:16.5px}
 .substep{padding:2px 0 10px;border-bottom:1px dashed var(--goldline);margin-bottom:10px}
+/* --- Phase 5: stage work lines, brief3, the Mesa gate --- */
+.stagework{font-size:13px;color:var(--ink-dim);margin:-3px 0 10px;font-style:italic}
+.bc-brief3 p{margin:2px 0;font-size:15.5px;line-height:1.5}
+.bc-brief3 p b{color:var(--crimson-hi);font-variant:small-caps;letter-spacing:.3px}
+.gate{margin:0 0 12px}
+.gate .gl{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--goldline)}
+.gate .gl:last-child{border-bottom:none}
+.gate .gi{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-content:center;
+  font-size:13px;font-weight:bold;margin-top:1px}
+.gate .gl.ok .gi{background:var(--ok);color:var(--bg)}
+.gate .gl.bad .gi{background:var(--crimson);color:var(--onaccent)}
+.gate .gl .gt{flex:1;min-width:0;font-size:15px;line-height:1.45}
+.gate .gl.bad .gt{color:var(--warnink)}
+/* --- Phase 5: La Ruta — the book's spine and the chapter thread --- */
+.arc .node.played{border-color:var(--ok);color:var(--ok)}
+.rthread{position:relative;padding-left:30px;margin-top:8px}
+.rthread::before{content:"";position:absolute;left:10px;top:12px;bottom:12px;width:2px;
+  background:var(--crimson);opacity:.5;border-radius:2px}
+.rnode{position:relative;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;margin:0 0 10px;color:var(--ink);display:block}
+.rnode::before{content:"";position:absolute;left:-27px;top:15px;width:13px;height:13px;
+  border-radius:50%;border:2px solid var(--crimson);background:var(--bg)}
+.rnode.branch{margin-left:32px;width:calc(100% - 32px)}
+.rnode.branch::after{content:"";position:absolute;left:-32px;top:21px;width:26px;height:2px;
+  background:var(--crimson);opacity:.5}
+.rnode.here{border-color:var(--crimson-hi);box-shadow:0 0 10px var(--nextglow)}
+.rnode.here::before{background:var(--crimson)}
+.rnode.played{opacity:.78}
+.rnode.cut{opacity:.55}
+.rnode.cut .rn-name{text-decoration:line-through}
+.rn-name{font-family:var(--font-read);font-size:16.5px;line-height:1.35;display:block}
+.rn-meta{margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.rstate{font-size:11px;border-radius:5px;padding:1px 7px;border:1px solid var(--violet-deep);color:var(--violet)}
+.rstate.noche{color:var(--onaccent);background:var(--crimson);border-color:var(--crimson);font-weight:bold}
+.rstate.jugado{color:var(--bg);background:var(--ok);border-color:var(--ok);font-weight:bold}
+.rstate.cortado{opacity:.65;text-decoration:line-through}
+.hereflag{font-size:11px;color:var(--crimson-hi);border:1px solid var(--crimson);border-radius:20px;
+  padding:1px 8px;font-weight:bold}
+/* --- Phase 5: Cobertura — the accounting ledger --- */
+.covline{font-family:var(--font-read);font-size:15.5px;margin:2px 0 8px}
+.covrow{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--goldline)}
+.covrow:last-child{border-bottom:none}
+.covrow .grow{flex:1;min-width:0}
+.covrow .cn{font-size:15.5px;line-height:1.4}
+.watchrow{display:flex;gap:9px;align-items:flex-start;padding:6px 0}
+.watchrow input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--crimson)}
+.watchrow .grow{flex:1;min-width:0}
+.watchrow.done .wt{color:var(--ink-dim);text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -329,7 +377,7 @@ footer{color:var(--ink-dim);font-size:11px;text-align:center;padding:8px 0 2px}
 <input type="file" id="craigFile" hidden>
 <script>
 "use strict";
-const SHELL_VERSION = 4;
+const SHELL_VERSION = 5;
 const LSKEY = "dmc-v1";
 const STR = {
   es:{prep:"Preparación",live:"En vivo",book:"El Libro",vault:"Cofre",sessions:"Sesiones",
@@ -378,7 +426,7 @@ const STR = {
     schemeDark:"Oscuro",schemeLight:"Claro",detail:"Ficha",
     stgPanorama:"Panorama",stgTejer:"Tejer",stgTesoro:"Tesoro",stgMapas:"Mapas",stgDetalle:"Detalle",stgMesa:"Mesa",
     stagesWord:"etapas",panoRead:"Lo leí",anchorL:"Ancla en el libro",
-    beatsReadonly:"Los tiempos de la noche, en orden — decide cuáles van",
+    beatsReadonly:"Los tiempos, en orden: decide cuáles van",
     beatGo:"Va",beatNoGo:"No va",beatUndec:"Sin decidir",outBeatFlag:"en un tiempo fuera",
     whosIn:"En escena",
     statNpc:"PNJ en escena",statMaps:"Mapas por preparar",statSecrets:"Secretos en juego",statLen:"Duración estimada",
@@ -387,7 +435,7 @@ const STR = {
     whyL:"Por qué",weaveIn:"Tejer",leaveOut:"Dejar fuera",changeDec:"Cambiar",wovenIn:"Tejido en",leftOut:"Dejado fuera",
     undecided:"sin decidir",assignBeat:"Tiempo",
     accept:"Aceptar",swap:"Cambiar",skip:"Saltar",acceptedIn:"Aceptado en",skippedL:"Saltado",swappedTag:"cambiado",
-    lootSheetNote:"Cambia el nombre o la descripción por los tuyos: la sugerencia original queda guardada en el paquete y la tarjeta lo marca como cambiado.",
+    lootSheetNote:"Renombra o reescribe la sugerencia: la original queda guardada y la tarjeta se marca como cambiada.",
     choose:"Elegir",discard:"Descartar",chosenL:"Elegido",discardedL:"Descartado",
     gridL:"Rejilla",briefL:"Brief de generación",briefStyleL:"Estilo",mapNoteL:"Nota",
     msSugerido:"Sugerido",msElegido:"Elegido",msGenerado:"Generado",msListo:"Listo",
@@ -396,10 +444,34 @@ const STR = {
     briefStyle:" Estilo: ",briefTail:" Sin personajes ni monstruos, sin texto ni etiquetas ni marco; vista estrictamente cenital, detalle pintado a mano.",
     detailDone:"Detalle listo",detailWoven:"Tejido en este tiempo",wovenShort:"tejidos",
     mesaBeats:"tiempos",mesaDetailed:"con el detalle listo",mesaWoven:"hilos tejidos",mesaLoot:"tesoros aceptados",mesaMaps:"mapas elegidos",
-    mesaNone:"Aún no hay decisiones: la mesa se sirve cuando el panorama se lee, los hilos se tejen y los tiempos se detallan.",
+    mesaNone:"Sin decisiones aún: lee el panorama, teje los hilos y detalla los tiempos.",
     mesaDoor:"Entrar a En vivo",
     eWeave:"Sin candidatos de tejido en el paquete todavía.",eLoot:"Sin sugerencias de tesoro en el paquete todavía.",
-    eMaps:"Sin sugerencias de mapas en el paquete todavía."},
+    eMaps:"Sin sugerencias de mapas en el paquete todavía.",
+    ruta:"Ruta",rutaSpine:"La espina del libro",rutaChapter:"El capítulo, en el mapa",
+    rutaEmpty:"Este paquete aún no trae la ruta.",
+    rutaEmptyBody:"La ruta llega dentro del paquete: la espina del libro y el diagrama de eventos del capítulo, con sus estados. Sin ella, el Compañero no dibuja ningún mapa falso.",
+    rsJugado:"Jugado",rsNoche:"Esta noche",rsDisp:"Disponible",rsCortado:"Cortado",rsPend:"Pendiente",
+    nodeWho:"Quién está",nodeBook:"Lo que el libro pone aquí",nodePlants:"Lo que siembra",
+    nodeBeats:"Tiempos de esta noche aquí",nodeState:"Estado del nodo",
+    cobertura:"Cobertura",covEmpty:"Este paquete aún no trae la cobertura: el inventario del capítulo llega dentro de él.",
+    watchTitle:"Vigilancia de arcos — lo que el final cobra",
+    keyTag:"Llave",seedTag:"Semilla",plantedTag:"plantada",notPlantedTag:"sin plantar",
+    csMesa:"en la mesa",csAdaptado:"adaptados",csCortado:"cortados con intención",csPendiente:"pendientes",csJugado:"jugados",
+    coveredTag:"✓ capítulo cubierto",skeletonTag:"esqueleto",covState:"Estado",
+    twPanorama:"Decide qué pasa, en orden",twTejer:"Mueve hilos, secretos y trasfondos a los tiempos",
+    twTesoro:"Asigna el botín de la noche",twMapas:"Elige el mapa de cada tiempo",
+    twDetalle:"Deja cada tiempo listo para narrar",twMesa:"Comprueba que la noche está lista",
+    b3Pasa:"Qué pasa",b3Cuesta:"Qué cuesta",b3Siembra:"Qué siembra",wantL:"Deseo",
+    gateTitle:"Listo para la mesa",
+    gBeatsOk:"Todos los tiempos están decididos",gBeatsBad:"tiempos sin decidir",
+    gCastOk:"Cada PNJ de esta noche tiene deseo y voz",gCastBad:"Sin deseo o sin voz",
+    gMapsOk:"Mapa elegido para cada tiempo que lo pide",gMapsBad:"Mapa sin elegir",
+    gMapsNone:"La noche no pide mapas",
+    gSecOk:"Los secretos por mover están colocados",gSecBad:"secretos a elegir sin decidir",
+    gRecapOk:"Recap de apertura escrito",gRecapBad:"El recap sigue en borrador",
+    gRecapNone:"El recap está sin escribir",
+    gHookOk:"Gancho de cierre elegido",gHookBad:"El tiempo de cierre aún no va"},
   en:{prep:"Prep",live:"Live",book:"The Book",vault:"Vault",sessions:"Sessions",
     importPack:"Import pack",exportPack:"Export",noPack:"No campaign pack yet.",
     noPackBody:"Import the session pack to fill the desk: prep, book, vault and diagnosis all travel inside it. The pack lives only on this device.",
@@ -446,7 +518,7 @@ const STR = {
     schemeDark:"Dark",schemeLight:"Light",detail:"Card",
     stgPanorama:"Overview",stgTejer:"Weave",stgTesoro:"Treasure",stgMapas:"Maps",stgDetalle:"Detail",stgMesa:"Table",
     stagesWord:"stages",panoRead:"I've read it",anchorL:"Book anchor",
-    beatsReadonly:"The night's beats, in order — decide which ones go",
+    beatsReadonly:"Beats in order: decide which go",
     beatGo:"Goes",beatNoGo:"Doesn't go",beatUndec:"Undecided",outBeatFlag:"on a beat that's out",
     whosIn:"On stage",
     statNpc:"NPCs on stage",statMaps:"Maps to prepare",statSecrets:"Secrets in play",statLen:"Estimated length",
@@ -455,7 +527,7 @@ const STR = {
     whyL:"Why",weaveIn:"Weave in",leaveOut:"Leave out",changeDec:"Change",wovenIn:"Woven into",leftOut:"Left out",
     undecided:"undecided",assignBeat:"Beat",
     accept:"Accept",swap:"Swap",skip:"Skip",acceptedIn:"Accepted into",skippedL:"Skipped",swappedTag:"swapped",
-    lootSheetNote:"Change the name or the description to your own: the original suggestion stays saved in the pack and the card marks it as swapped.",
+    lootSheetNote:"Rename or rewrite the suggestion: the original stays saved and the card marks it as swapped.",
     choose:"Choose",discard:"Discard",chosenL:"Chosen",discardedL:"Discarded",
     gridL:"Grid",briefL:"Generation brief",briefStyleL:"Style",mapNoteL:"Note",
     msSugerido:"Suggested",msElegido:"Chosen",msGenerado:"Generated",msListo:"Ready",
@@ -464,10 +536,34 @@ const STR = {
     briefStyle:" Style: ",briefTail:" No characters or monsters, no text, labels or frame; strictly top-down view, hand-painted detail.",
     detailDone:"Detail ready",detailWoven:"Woven into this beat",wovenShort:"woven in",
     mesaBeats:"beats",mesaDetailed:"with detail ready",mesaWoven:"threads woven",mesaLoot:"treasures accepted",mesaMaps:"maps chosen",
-    mesaNone:"No decisions yet: the table is served once the overview is read, the threads are woven and the beats are detailed.",
+    mesaNone:"No decisions yet: read the overview, weave the threads, detail the beats.",
     mesaDoor:"Go to Live",
     eWeave:"No weaving candidates in the pack yet.",eLoot:"No treasure suggestions in the pack yet.",
-    eMaps:"No map suggestions in the pack yet."}
+    eMaps:"No map suggestions in the pack yet.",
+    ruta:"Route",rutaSpine:"The book's spine",rutaChapter:"The chapter, mapped",
+    rutaEmpty:"This pack carries no route yet.",
+    rutaEmptyBody:"The route travels inside the pack: the book's spine and the chapter's event diagram, with their states. Without it, the Companion draws no fake map.",
+    rsJugado:"Played",rsNoche:"Tonight",rsDisp:"Available",rsCortado:"Cut",rsPend:"Pending",
+    nodeWho:"Who is here",nodeBook:"What the book puts here",nodePlants:"What it plants",
+    nodeBeats:"Tonight's beats here",nodeState:"Node state",
+    cobertura:"Coverage",covEmpty:"This pack carries no coverage yet: the chapter inventory travels inside it.",
+    watchTitle:"Arc watch — what the ending collects",
+    keyTag:"Key",seedTag:"Seed",plantedTag:"planted",notPlantedTag:"not planted",
+    csMesa:"on the table",csAdaptado:"adapted",csCortado:"cut on purpose",csPendiente:"pending",csJugado:"played",
+    coveredTag:"✓ chapter covered",skeletonTag:"skeleton",covState:"State",
+    twPanorama:"Decide what happens, in order",twTejer:"Move threads, secrets and backstories into beats",
+    twTesoro:"Assign the night's loot",twMapas:"Choose each beat's map",
+    twDetalle:"Leave every beat ready to narrate",twMesa:"Check the night is ready",
+    b3Pasa:"What happens",b3Cuesta:"What it costs",b3Siembra:"What it plants",wantL:"Want",
+    gateTitle:"Ready for the table",
+    gBeatsOk:"Every beat is decided",gBeatsBad:"beats undecided",
+    gCastOk:"Every NPC tonight has a want and a voice",gCastBad:"Missing a want or a voice",
+    gMapsOk:"A map chosen for every beat that asks for one",gMapsBad:"Map not chosen",
+    gMapsNone:"The night asks for no maps",
+    gSecOk:"The secrets in motion are placed",gSecBad:"choosable secrets undecided",
+    gRecapOk:"Opening recap written",gRecapBad:"The recap is still a draft",
+    gRecapNone:"The recap is unwritten",
+    gHookOk:"Closing hook chosen",gHookBad:"The closing beat is not going yet"}
 };
 let S = load() || {lang:"es", tab:"prep", data:null, done:{}, folds:{}, pub:{},
   live:{running:false, startedAt:0, elapsedBase:0, lastTap:{}, beatDone:{}},
@@ -533,7 +629,7 @@ function renderHead(){
     ? (d.campaign.name+" · "+t("session")+" "+(d.meta.sessionDate||"")) : "";
   document.getElementById("foot").textContent = "DM Companion · "+t("version")+SHELL_VERSION
     + (d? " · "+t("packReady")+": "+(d.meta.sessionDate||"") : "");
-  const tabs=[["prep",t("prep")],["live",t("live")],["book",t("book")],["arcs",t("arcs")],["vault",t("vault")],["sessions",t("sessions")]];
+  const tabs=[["prep",t("prep")],["live",t("live")],["ruta",t("ruta")],["book",t("book")],["arcs",t("arcs")],["vault",t("vault")],["sessions",t("sessions")]];
   document.getElementById("tabs").innerHTML = tabs.map(x=>
     '<button data-act="tab" data-id="'+x[0]+'" class="'+(S.tab===x[0]?"on":"")+'">'+esc(x[1])+'</button>').join("");
 }
@@ -548,7 +644,7 @@ function render(){
   const m=document.getElementById("main");
   m.className=S.tab;
   if(!D()){ m.innerHTML = noticeHTML()+emptyHTML(); return; }
-  m.innerHTML = noticeHTML() + {prep:viewPrep, live:viewLive, book:viewBook, arcs:viewArcs, vault:viewVault, sessions:viewSessions}[S.tab]();
+  m.innerHTML = noticeHTML() + {prep:viewPrep, live:viewLive, ruta:viewRuta, book:viewBook, arcs:viewArcs, vault:viewVault, sessions:viewSessions}[S.tab]();
   if(S.tab==="live") tickLive();
 }
 function emptyHTML(){
@@ -581,6 +677,7 @@ function beatSheetBody(i){
 function castSheetBody(i){
   const d=D(); const n=(d.cast||[])[i]; if(!n) return "";
   return (n.role? '<p class="mut" style="margin-top:0">'+esc(n.role)+'</p>' : '')
+    + '<label class="lbl">'+t("wantL")+'</label><input type="text" data-bind="cast.'+i+'.want" value="'+esc(n.want||"")+'">'
     + '<label class="lbl">'+t("lever")+'</label><input type="text" data-bind="cast.'+i+'.lever" value="'+esc(n.lever||"")+'">'
     + '<label class="lbl">'+t("lines")+'</label>'
     + (n.lines||[]).map((ln,j)=>'<input type="text" style="margin-bottom:6px" data-bind="cast.'+i+'.lines.'+j+'" value="'+esc(ln)+'">').join("")
@@ -631,8 +728,40 @@ function watchSheetBody(){
     + '<label class="lbl">'+t("state")+'</label><input type="text" data-bind="watch.stage" value="'+esc(w2.stage||"")+'">'
     + '<label class="lbl">'+t("notes")+'</label><textarea class="rt" data-bind="watch.note">'+esc(w2.note||"")+'</textarea>';
 }
+/* Phase 5 — La Ruta node sheet: the book's content for the place, who
+   is there, what it plants, and the node's state as Victor's ruling. */
+const RUTA_STATES=["jugado","esta-noche","disponible","cortado","pendiente"];
+function rutaStateLabel(s){ return t(s==="esta-noche"?"rsNoche":s==="jugado"?"rsJugado":s==="disponible"?"rsDisp":s==="cortado"?"rsCortado":"rsPend"); }
+function rutaStateCls(s){ return s==="esta-noche"? "noche" : s==="jugado"? "jugado" : s==="cortado"? "cortado" : ""; }
+function rutaSheetBody(i){
+  const d=D(); const r=d.ruta||{}; const n=(r.nodes||[])[i]; if(!n) return "";
+  const opts=RUTA_STATES.map(s2=>'<option value="'+s2+'"'+(n.state===s2?" selected":"")+'>'+esc(rutaStateLabel(s2))+'</option>').join("");
+  return '<p class="mut" style="margin-top:0">'+esc(n.kind||"")
+    + ' · <span class="rstate '+rutaStateCls(n.state)+'">'+esc(rutaStateLabel(n.state))+'</span>'
+    + (n.id===r.partyAt? ' · <span class="hereflag">'+t("youAreHere")+'</span>' : '')+'</p>'
+    + '<label class="lbl">'+t("nodeBook")+'</label><p class="rt measure" style="margin:0">'+esc(n.book||"")+'</p>'
+    + ((n.who||[]).length? '<label class="lbl">'+t("nodeWho")+'</label><p class="rt measure" style="margin:0">'+n.who.map(esc).join(" · ")+'</p>' : '')
+    + (n.plants? '<label class="lbl">'+t("nodePlants")+'</label><p class="rt measure" style="margin:0">'+esc(n.plants)+'</p>' : '')
+    + ((n.beats||[]).length? '<label class="lbl">'+t("nodeBeats")+'</label><p style="margin:0">'+n.beats.map(bid=>'<span class="pill">'+esc(beatTitle(bid))+'</span>').join(" ")+'</p>' : '')
+    + '<label class="lbl">'+t("nodeState")+'</label><select data-bind="ruta.nodes.'+i+'.state">'+opts+'</select>'
+    + '<label class="lbl">'+t("yourVersion")+'</label><input type="text" data-bind="ruta.nodes.'+i+'.note" value="'+esc(n.note||"")+'">';
+}
+/* Phase 5 — a Cobertura item's sheet: its text and its accounting
+   state (a ruling). The index arrives as "chapter:item". */
+const COV_STATES=["jugado","mesa","adaptado","cortado","pendiente"];
+function covStateLabel(s){ return t(s==="mesa"?"csMesa":s==="adaptado"?"csAdaptado":s==="cortado"?"csCortado":s==="jugado"?"csJugado":"csPendiente"); }
+function covSheetBody(i){
+  const d=D(); const cov=d.cobertura||{}; const parts=String(i).split(":");
+  const ch=(cov.chapters||[])[+parts[0]]; const it=ch && (ch.items||[])[+parts[1]]; if(!it) return "";
+  const opts=COV_STATES.map(s2=>'<option value="'+s2+'"'+(it.state===s2?" selected":"")+'>'+esc(covStateLabel(s2))+'</option>').join("");
+  return '<p class="mut" style="margin-top:0">'+esc(ch.name)+' · '+esc(it.kind||"")+'</p>'
+    + '<p class="rt measure" style="margin:0">'+esc(it.text||"")+'</p>'
+    + '<label class="lbl">'+t("covState")+'</label><select data-bind="cobertura.chapters.'+parts[0]+'.items.'+parts[1]+'.state">'+opts+'</select>'
+    + '<label class="lbl">'+t("yourVersion")+'</label><input type="text" data-bind="cobertura.chapters.'+parts[0]+'.items.'+parts[1]+'.note" value="'+esc(it.note||"")+'">';
+}
 const SHEETBUILD={beat:beatSheetBody, cast:castSheetBody, rule:ruleSheetBody, arc:arcSheetBody,
-  ledger:ledgerSheetBody, watch:watchSheetBody, loot:lootSheetBody, map:mapSheetBody};
+  ledger:ledgerSheetBody, watch:watchSheetBody, loot:lootSheetBody, map:mapSheetBody,
+  ruta:rutaSheetBody, cov:covSheetBody};
 function sheetTitle(kind,i){
   const d=D(); if(!d) return "";
   if(kind==="beat") return (d.forecast.beats[i]||{}).title||"";
@@ -643,6 +772,10 @@ function sheetTitle(kind,i){
   if(kind==="watch") return (d.watch||{}).title||"";
   if(kind==="loot") return ((ensurePrep(d).loot||[])[i]||{}).name||"";
   if(kind==="map") return ((ensurePrep(d).maps||[])[i]||{}).name||"";
+  if(kind==="ruta") return (((d.ruta||{}).nodes||[])[i]||{}).name||"";
+  if(kind==="cov"){ const parts=String(i).split(":");
+    const ch=((d.cobertura||{}).chapters||[])[+parts[0]];
+    return (ch && (ch.items||[])[+parts[1]] || {}).name||""; }
   return "";
 }
 function openSheet(kind,i,opener){
@@ -667,8 +800,8 @@ function closeSheet(){
   const kind=sheetCtx && sheetCtx.kind;
   if(sheetCtx && sheetCtx.ret && sheetCtx.ret.focus) sheetCtx.ret.focus();
   sheetCtx=null;
-  /* ledger/watch/loot/map edits happen in the sheet; repaint on close */
-  if(kind==="ledger" || kind==="watch" || kind==="loot" || kind==="map") render();
+  /* ledger/watch/loot/map/ruta/cov edits happen in the sheet; repaint on close */
+  if(kind==="ledger" || kind==="watch" || kind==="loot" || kind==="map" || kind==="ruta" || kind==="cov") render();
 }
 /* ---------- PREP: one flowing document on a red thread ---------- */
 function beatTitle(id){ const b=(D().forecast.beats||[]).find(x=>x.id===id); return b? b.title : id; }
@@ -681,6 +814,16 @@ function bookElName(id){ const el=((D().sourcebook||{}).elements||[]).find(x=>x.
 /* A beat's brief: authored in the pack from Phase 4.3 on; older packs fall
    back to the forecast notes — the brief is the beats, never a summary. */
 function beatBrief(b){ return (b && (b.brief || b.notes)) || ""; }
+/* Phase 5 — the fixed three-line brief: Qué pasa / Qué cuesta / Qué
+   siembra. When the pack carries brief3 it replaces the prose brief
+   on the card; packs without it keep the single-paragraph brief. */
+function brief3HTML(b){
+  const x=b && b.brief3; if(!x) return "";
+  return '<div class="bc-brief3">'
+    + '<p><b>'+t("b3Pasa")+'.</b> '+esc(x.pasa||"")+'</p>'
+    + '<p><b>'+t("b3Cuesta")+'.</b> '+esc(x.cuesta||"")+'</p>'
+    + '<p><b>'+t("b3Siembra")+'.</b> '+esc(x.siembra||"")+'</p></div>';
+}
 /* Who is in a beat: authored per beat in the pack; older packs derive it
    from the cast list + the panorama roster, matched against title + notes. */
 function beatNpcs(b){
@@ -734,6 +877,10 @@ function isSessionToday(){ const d=D(); return !!d && !!d.meta.sessionDate && d.
    revisited at any time; completion is counted honestly from decisions. */
 const STAGES=["panorama","tejer","tesoro","mapas","detalle","mesa"];
 const STAGEKEY={panorama:"stgPanorama",tejer:"stgTejer",tesoro:"stgTesoro",mapas:"stgMapas",detalle:"stgDetalle",mesa:"stgMesa"};
+/* Phase 5 — each stage names its job in one verb-first line under its
+   name: the stage's trabajo. The metaphor stays in the name; the
+   instruction is the line. */
+const STAGEWORK={panorama:"twPanorama",tejer:"twTejer",tesoro:"twTesoro",mapas:"twMapas",detalle:"twDetalle",mesa:"twMesa"};
 /* A pack without the Phase 4 layer grows one from what it already carries —
    panorama from the forecast + the book's position, tejido candidates from
    the loose ends, the secrets deck and the arcs — and decisions then persist
@@ -819,7 +966,7 @@ function stageHTML(key, bodyHTML){
     + '<span class="knot'+cls+'"></span>'
     + '<div class="step-head"><h3>'+t(STAGEKEY[key])+'</h3>'
     + (stateTxt? '<span class="step-acts"><span class="mut small">'+stateTxt+'</span></span>' : '')
-    + '</div>' + bodyHTML + '</section>';
+    + '</div><p class="stagework">'+t(STAGEWORK[key])+'</p>' + bodyHTML + '</section>';
 }
 function scrollToStage(key){
   try{ const el=document.querySelector('[data-stage="'+key+'"]');
@@ -888,7 +1035,7 @@ function panoramaHTML(){
         + (b.star? ' · ★ '+t("likely") : '')+'</div>'
         + (who.length? '<div class="bc-who"><span class="mut">'+t("whosIn")+':</span> '+who.map(esc).join(" · ")+'</div>' : '')
         + (tags? '<div class="bc-tags">'+tags+'</div>' : '')
-        + (beatBrief(b)? '<p class="rt measure bc-brief">'+esc(beatBrief(b))+'</p>' : '')
+        + (brief3HTML(b) || (beatBrief(b)? '<p class="rt measure bc-brief">'+esc(beatBrief(b))+'</p>' : ''))
         + '<div class="decrow bc-dec">'
         + '<button class="btn small'+(incl==="in"?" act":"")+'" data-act="beat-incl" data-id="'+esc(b.id)+'" data-v="in">'+t("beatGo")+'</button>'
         + '<button class="btn small'+(incl==="out"?" act":"")+'" data-act="beat-incl" data-id="'+esc(b.id)+'" data-v="out">'+t("beatNoGo")+'</button>'
@@ -1080,6 +1227,7 @@ function detalleHTML(){
   (d.cast||[]).forEach((n,i)=>{
     cb+='<div class="beatline"><div class="grow"><div class="rt btitle">'+esc(n.name)+draftTag(n.draft)+'</div>'
       + (n.role? '<div class="mut">'+esc(n.role)+'</div>' : '')
+      + (n.want? '<div class="mut">'+t("wantL")+': '+esc(n.want)+'</div>' : '')
       + (n.lever? '<div class="mut">'+t("lever")+': '+esc(n.lever)+'</div>' : '')+'</div>'
       + '<button class="btn small" data-act="cast-sheet" data-i="'+i+'">'+t("detail")+'</button></div>';
   });
@@ -1110,6 +1258,35 @@ function detalleHTML(){
   return h;
 }
 /* --- Stage 6 · MESA: the finished prep, summarized; En vivo consumes it --- */
+/* Phase 5 — LISTO PARA LA MESA: a checklist that computes itself from
+   the pack's own state. Every line is green or names what is missing,
+   in red. It informs, never locks — the door into En vivo renders
+   exactly the same whatever the gate says. */
+function mesaGate(){
+  const d=D(); if(!d) return [];
+  const p=ensurePrep(d);
+  const lines=[];
+  const beats=(d.forecast&&d.forecast.beats)||[];
+  const undec=beats.filter(b=>!b.inclusion).length;
+  lines.push(undec? {ok:false, text:undec+" "+t("gBeatsBad")} : {ok:true, text:t("gBeatsOk")});
+  const castBad=(d.cast||[]).filter(n=>!(n.want && String(n.want).trim()) || !(n.lever && String(n.lever).trim())).map(n=>n.name);
+  lines.push(castBad.length? {ok:false, text:t("gCastBad")+": "+castBad.join(", ")} : {ok:true, text:t("gCastOk")});
+  const maps=p.maps||[];
+  if(!maps.length) lines.push({ok:true, text:t("gMapsNone")});
+  else{
+    const badMaps=maps.filter(m=>!beatIsOut(m.beat) && m.decision!=="in");
+    lines.push(badMaps.length? {ok:false, text:t("gMapsBad")+": "+badMaps.map(m=>m.name).join(", ")} : {ok:true, text:t("gMapsOk")});
+  }
+  const secUndec=(p.weave||[]).filter(c=>c.kind==="secret" && !c.decision).length;
+  lines.push(secUndec? {ok:false, text:secUndec+" "+t("gSecBad")} : {ok:true, text:t("gSecOk")});
+  const recap=String(d.recap||"").trim();
+  if(!recap || recap.length<=40) lines.push({ok:false, text:t("gRecapNone")});
+  else if(/\[BORRADOR/i.test(recap)) lines.push({ok:false, text:t("gRecapBad")});
+  else lines.push({ok:true, text:t("gRecapOk")});
+  const last=beats[beats.length-1];
+  lines.push(last && last.inclusion==="in"? {ok:true, text:t("gHookOk")} : {ok:false, text:t("gHookBad")});
+  return lines;
+}
 function mesaHTML(){
   const d=D(); const p=ensurePrep(d);
   const beats=beatsIn();
@@ -1122,6 +1299,12 @@ function mesaHTML(){
       ? beats.length+" "+t("mesaBeats")+" · "+det+" "+t("mesaDetailed")+" · "+wIn+" "+t("mesaWoven")
         +" · "+lIn+" "+t("mesaLoot")+" · "+mIn+" "+t("mesaMaps")
       : t("mesaNone")) + '</p>';
+  const gate=mesaGate();
+  const okN=gate.filter(g=>g.ok).length;
+  h+='<label class="lbl">'+t("gateTitle")+" — "+okN+" / "+gate.length+'</label>'
+    + '<div class="gate">'
+    + gate.map(g=>'<div class="gl '+(g.ok?"ok":"bad")+'"><span class="gi">'+(g.ok?"✓":"!")+'</span><span class="gt">'+esc(g.text)+'</span></div>').join("")
+    + '</div>';
   h+='<button class="btn gold" data-act="tab" data-id="live" style="width:100%;min-height:52px;font-size:16px">'+t("mesaDoor")+' →</button>';
   return h;
 }
@@ -1212,6 +1395,76 @@ function viewBook(){
   });
   if(!(sb.elements||[]).length) eb='<p class="mut">'+t("eElements")+'</p>';
   h+=sec("b1", t("tableState"), eb, null);
+  h+=sec("b2", t("cobertura"), coberturaHTML(), null);
+  return h;
+}
+/* ---------- LA RUTA: the book's spine and the chapter's event thread ----------
+   The diagram is drawn only from the pack's ruta layer — a pack
+   without one gets an honest empty state, never a fake map. Node
+   states are Victor's rulings, edited in the node sheet. */
+function viewRuta(){
+  const d=D(); const r=d.ruta;
+  if(!r || !(r.nodes||[]).length){
+    return '<div class="sec open"><div class="sec-body"><div class="empty"><p><b>'+t("rutaEmpty")+'</b></p>'
+      + '<p>'+t("rutaEmptyBody")+'</p></div></div></div>';
+  }
+  const pn=(r.nodes||[]).find(n=>n.id===r.partyAt);
+  const spine='<div class="arc">'+(r.chapters||[]).map((c,i)=>{
+    const cls = c.id===r.currentChapter? " here" : c.state==="jugado"? " played" : "";
+    return (i? '<span class="arr">→</span>':'')+'<span class="node'+cls+'">'+esc(c.name)+(c.state==="jugado"?" ✓":"")+'</span>';
+  }).join("")+'</div>'
+  + (pn? '<p class="mut">'+t("youAreHere")+": <b>"+esc(pn.name)+"</b></p>" : "");
+  let dg='<div class="rthread">';
+  (r.nodes||[]).forEach((n,i)=>{
+    const here=n.id===r.partyAt;
+    const cls=(n.branchOf? " branch":"")+(here? " here":"")+(n.state==="jugado"? " played":"")+(n.state==="cortado"? " cut":"");
+    dg+='<button class="rnode'+cls+'" data-act="ruta-node" data-i="'+i+'">'
+      + '<span class="rn-name">'+esc(n.name)+'</span>'
+      + '<span class="rn-meta"><span class="rstate '+rutaStateCls(n.state)+'">'+esc(rutaStateLabel(n.state))+'</span>'
+      + '<span class="pill">'+esc(n.kind||"")+'</span>'
+      + (here? '<span class="hereflag">'+t("youAreHere")+'</span>' : '')
+      + (n.beats||[]).map(bid=>'<span class="pill">★ '+esc(beatTitle(bid))+'</span>').join("")
+      + '</span></button>';
+  });
+  dg+='</div>';
+  return sec("r0", t("rutaSpine"), spine, null) + sec("r1", t("rutaChapter"), dg, null);
+}
+/* ---------- COBERTURA: the anti-blindspot accounting ----------
+   Every item of the chapter's inventory carries a state; the header
+   line counts them in words. A chapter is covered when nothing is
+   left pendiente — cut on purpose counts as accounted. */
+function coberturaCounts(ch){
+  const c={jugado:0, mesa:0, adaptado:0, cortado:0, pendiente:0};
+  ((ch && ch.items) || []).forEach(it=>{ if(Object.prototype.hasOwnProperty.call(c, it.state)) c[it.state]++; else c.pendiente++; });
+  return c;
+}
+function coberturaLine(ch){
+  const c=coberturaCounts(ch);
+  const parts=[];
+  COV_STATES.forEach(s2=>{ if(c[s2]) parts.push(c[s2]+" "+covStateLabel(s2)); });
+  let line=esc(ch.name)+": "+parts.join(" · ");
+  if(c.pendiente===0 && (ch.items||[]).length) line+=' · <b>'+t("coveredTag")+'</b>';
+  return line;
+}
+function coberturaHTML(){
+  const d=D(); const cov=d.cobertura;
+  if(!cov || !(cov.chapters||[]).length) return '<p class="mut">'+t("covEmpty")+'</p>';
+  let h="";
+  if((cov.watch||[]).length){
+    h+='<label class="lbl">'+t("watchTitle")+'</label>'
+      + cov.watch.map((w2,i)=>'<label class="watchrow'+(w2.planted?" done":"")+'"><input type="checkbox" data-bind-check="cobertura.watch.'+i+'.planted"'+(w2.planted?" checked":"")+'>'
+        + '<span class="grow"><span class="wt"><b>'+esc(w2.text)+'</b></span> '
+        + '<span class="pill">'+(w2.kind==="llave"? t("keyTag") : t("seedTag"))+'</span>'
+        + '<br><span class="small mut">'+esc(w2.detail||"")+'</span></span></label>').join("");
+  }
+  (cov.chapters||[]).forEach((ch,ci)=>{
+    h+='<label class="lbl">'+esc(ch.name)+(ch.depth==="skeleton"? ' <span class="pill">'+t("skeletonTag")+'</span>' : '')+'</label>'
+      + '<p class="covline">'+coberturaLine(ch)+'</p>'
+      + (ch.items||[]).map((it,ii)=>'<div class="covrow"><div class="grow"><div class="cn rt">'+esc(it.name)+' <span class="pill">'+esc(it.kind||"")+'</span></div>'
+        + '<div class="small mut">'+esc(it.text||"")+'</div></div>'
+        + '<span class="rstate '+rutaStateCls(it.state==="mesa"? "esta-noche" : it.state)+'">'+esc(covStateLabel(it.state))+'</span>'
+        + '<button class="btn small" data-act="cov-sheet" data-i="'+ci+':'+ii+'">'+t("detail")+'</button></div>').join("");
+  });
   return h;
 }
 /* ---------- ARCOS: threads on the page, detail in the sheet ---------- */
@@ -1392,6 +1645,8 @@ document.addEventListener("click", e=>{
   else if(act==="arc-sheet"){ openSheet("arc", +el.dataset.i, el); }
   else if(act==="ledger-sheet"){ openSheet("ledger", +el.dataset.i, el); }
   else if(act==="watch-sheet"){ openSheet("watch", 0, el); }
+  else if(act==="ruta-node"){ openSheet("ruta", +el.dataset.i, el); }
+  else if(act==="cov-sheet"){ openSheet("cov", el.dataset.i, el); }
   else if(act==="sheet-close"){ closeSheet(); }
   else if(act==="stage-go"){ const k=el.dataset.id;
     if(k==="mesa"){ S.tab="live"; save(); render(); window.scrollTo(0,0); }
@@ -1471,9 +1726,11 @@ document.addEventListener("change", e=>{
     const m=(p.maps||[]).find(x=>x.id===el.dataset.mapStatus);
     if(m){ m.status=el.value; save(); render(); } return; }
   if(el.dataset && el.dataset.bind && D()){ setPath(D(), el.dataset.bind, el.value); save();
-    if(el.dataset.bind.indexOf("sourcebook")===0 || el.dataset.bind.indexOf("arcs")===0) render(); }
+    if(el.dataset.bind.indexOf("sourcebook")===0 || el.dataset.bind.indexOf("arcs")===0
+      || el.dataset.bind.indexOf("cobertura.")===0 || el.dataset.bind.indexOf("ruta.")===0) render(); }
   if(el.dataset && el.dataset.bindCheck && D()){ setPath(D(), el.dataset.bindCheck, el.checked); save();
-    if(el.dataset.bindCheck.indexOf("arcs.")===0 && el.dataset.bindCheck.indexOf(".seeds.")>0) render(); }
+    if(el.dataset.bindCheck.indexOf("arcs.")===0 && el.dataset.bindCheck.indexOf(".seeds.")>0) render();
+    if(el.dataset.bindCheck.indexOf("cobertura.")===0) render(); }
   if(el.dataset && el.dataset.done){ S.done[el.dataset.done]=el.checked; save(); render(); }
   if(el.dataset && el.dataset.pub!==undefined && el.dataset.pub){ S.pub[el.dataset.pub]=el.checked; save(); render(); }
   if(el.dataset && el.dataset.pipe){ S.pipeline[el.dataset.pipe]=el.checked; save(); }
@@ -1515,7 +1772,7 @@ render();
 /* test hooks */
 window.DMC={ get state(){ return S; }, importPack, buildPublishBundle,
   spotlightStatus, elapsedMs, openSheet, closeSheet, effScheme,
-  stageState, briefFor, ensurePrep,
+  stageState, briefFor, ensurePrep, mesaGate, coberturaCounts,
   _setNow(ts){ nowOverride=ts; }, _render:render };
 </script>
 </body>
