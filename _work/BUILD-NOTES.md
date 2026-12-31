@@ -184,3 +184,89 @@ and a new visual identity (Victor, 22:52). Shell 1 → 2.
   structural summaries, the named chapter-guide author, the reference wiki,
   community consensus, the balance-guide publisher and the designer preview
   only.
+
+## Phase 3 — the elegance pass (2026-12-30)
+
+Victor used shell 2 on his phone and judged it "clunky, text hard to read";
+he then approved ALL of K's redesign suggestions (2026-12-30 23:10). This
+phase is a PRESENTATION rebuild: the v2 pack schema and all data behavior are
+unchanged — pack v2 imports into shell 3 with identical content, proven by the
+unchanged round-trip checks. Shell 2 → 3.
+
+**Typography is the elegance**
+- Reading content (recap, beats, secrets, book entries, arc premises, rules
+  text, diagnosis, ledger values) wears a serif stack — Georgia, "Iowan Old
+  Style", Palatino, "Noto Serif" — at `--read-size` with line-height 1.6 and a
+  ~38em measure. UI chrome (header, tabs, buttons, labels, form controls)
+  stays in a system sans. A five-step letter-size control (A−/A+ in the
+  header, 15.5–21px, default 17px) persists in `S.fontStep`.
+- Every muted/secondary pairing was re-verified numerically in BOTH schemes
+  (table below). One token moved: plum crimson-hi #d4695e → #da7567, because
+  as small text on the panel2 surface it computed 4.29:1; it now reads 4.83:1
+  there and ≥5.25:1 on panel/bg. The harness's grimoire token pin moved with
+  it. Final worst pairs: plum 4.75:1 (violet on panel2), parchment 4.67:1
+  (violet on panel2); body ink is 12–15:1 in both schemes, muted ink 5.1–7.7:1.
+
+**Prep as a document, not a cabinet**
+- Preparación is one flowing brief read downward: small-caps serif step
+  titles with hairline rules, the progress spine reduced to one slim line
+  ("N de 7 pasos listos" + thread-bar + Continuar). Stars, Listo seals and
+  detail buttons live in the right margin (≥40px targets, visually small —
+  the Listo control is a 44px seal button whose visible wax ring is 25px).
+- THE RED THREAD: a crimson line runs down the document's left margin with a
+  knot per step (drill + 7). A knot seals (fills crimson) when its step is
+  Listo; the next unfinished knot wears an ember glow ring. Continuar scrolls
+  to the next knot and flashes its step.
+- NO inline expansion remains in Prep: beat notes, the full cast card, the
+  full rules text and arc detail all open in a bottom SHEET (scrim, ✕,
+  swipe-down, Esc; focus moves to the sheet's close button and returns to the
+  opener on close — the opener is passed explicitly, since click-focus is not
+  reliable on every browser). Cast and rules appear in the document as one
+  quiet line each.
+
+**Two rooms, two lights**
+- Schemes are now explicit (`<html data-scheme>`), no longer driven by
+  `prefers-color-scheme`: reading views default to the parchment grimoire
+  page, En vivo defaults to dark plum for the table at night. The header
+  toggle flips the CURRENT view's scheme and persists it per view in
+  `S.schemes` — manual beats automatic, crossfaded, theme-color follows.
+
+**The ledger becomes a ledger; arcs become threads**
+- Cofre's Lost Things `<table>` is gone. Each lost thing is a stacked ledger
+  entry: ruled hairlines, small-caps plum labels, borderless serif values,
+  and the recovered mark rendered as a rotated crimson seal stamp. No
+  horizontal scrolling anywhere in Cofre. The watch card wears the same
+  ledger styling.
+- Arcos keep their content but take the document treatment: serif premise in
+  the open, seeds as a stitched list (a dashed checkbox that takes a crimson
+  ✕ stitch when planted), the state as a small seal tag, and all editing
+  (holder, state, premise, anchor, seeds, beats, payoff) in the sheet. The
+  forecast beat→arc tag is unchanged.
+
+**Also in this phase**
+- The manifest description no longer names the module — the shell now carries
+  zero campaign references even in its metadata, per the privacy invariant.
+- Invariants kept: name-free shell (grep below), fold law where folds remain
+  (El Libro, En vivo, Sesiones, DM threads), honest states, ≥44px Live
+  controls, Esta noche card, import/export, the publish step and its
+  ledger-derived gate.
+
+**Verification**
+- Smoke harness: 106 checks, 0 failures — run twice, identical (prior checks
+  adapted where the surfaces moved — prep sections→steps, ledger
+  table→entries, arc folds→cards+sheets, fold persistence now proven on El
+  Libro — plus new Phase 3 checks: typography tokens, the letter control's
+  effect on `--read-size`, scheme defaults + override persistence, sheet
+  open/close/focus-return for beats/cast/rules/arcs, knot states).
+- Contrast (computed from the shipped tokens; fg on bg): PLUM — ink 14.70,
+  muted 7.72, crimson-hi 5.89, violet 5.80, ember 8.71; on panel/panel2 the
+  tightest are crimson-hi 5.25/4.83 and violet 5.17/4.75. PARCHMENT — ink
+  12.59, muted 5.72, crimson-hi 5.79, violet 4.92, ember 4.87; on panel2
+  violet 4.67 is the floor. Every reading pair ≥4.5:1 in both schemes.
+- Spoiler grep over the whole repo tree (proper names: the party, the three
+  powers, the archfey, places, the module title): **zero hits**.
+- index.html is 63,671 B against the 120,000 B pin.
+- NOT proven here (owed, STATE.md ledger item 0 — the new TOP item): the
+  real-phone readability pass. Shell 3 exists to be read on Victor's phone;
+  until he reads a full prep in both schemes, readability is a claim, not a
+  result.

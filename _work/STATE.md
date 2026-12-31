@@ -4,26 +4,36 @@ Facts only. Every work brief starts here.
 
 ## Now
 
-- **Shell 2** (Phase 2, 2026-12-30). The number lives ONLY in `docs/version.json`;
-  `SHELL_VERSION` (index.html) and the worker CACHE name (sw.js) must match it —
-  the smoke harness checks the trio.
+- **Shell 3** (Phase 3, 2026-12-30 — the elegance pass). The number lives ONLY in
+  `docs/version.json`; `SHELL_VERSION` (index.html) and the worker CACHE name
+  (sw.js) must match it — the smoke harness checks the trio.
 - **Six views:** Preparación, En vivo, El Libro, **Arcos**, Cofre, Sesiones.
 - **Identity — "grimoire desk":** plum-charcoal base, bone text, wax-seal
   crimson accent, muted arcane violet for book/table-state elements; gold
   survives only as low-opacity hairlines. Deliberately NOT the biblioteca's
-  walnut/gold. Light scheme = the grimoire page (bone parchment, plum ink,
-  crimson seals) via `prefers-color-scheme`.
+  walnut/gold.
+- **Presentation (Phase 3):** two rooms, two lights — a per-view scheme on
+  `<html data-scheme>`: reading views (Preparación, El Libro, Arcos, Cofre,
+  Sesiones) default to **parchment**, En vivo defaults to **plum**; the header
+  toggle stores a per-view override in `S.schemes` (manual beats automatic) and
+  the change crossfades. Reading text wears a serif stack (`--font-read`) at
+  `--read-size` (five letter steps in `S.fontStep`, default 17px), line-height
+  1.6, measure ~38em; UI chrome stays sans. Preparación is ONE flowing document
+  on a crimson thread (a knot per step, sealed when Listo, the next knot
+  ember-ringed); all detail (beat notes, cast cards, rules text, arc detail)
+  opens in a bottom sheet — no inline expansion anywhere in Prep. Cofre's
+  ledger is stacked ledger entries (no table). Arcos are thread cards: serif
+  premise, stitched seed checkboxes, state as a seal, detail in the sheet.
 - **Current pack: v2** (`~/workspace/dm-companion-pack/pack-2027-01-03-v2.json`)
   — adds the `arcs` layer and the research-enriched sourcebook; the v1 pack
   file stays untouched alongside it, and the app degrades honestly without arcs.
-- **Repo:** intended `Citoria11/dm-companion` (local: this folder). **BLOCKER
-  (2026-12-30):** repo creation via the GitHub connector returned 403 — the Muse
-  GitHub App lacks the repository-creation permission. The local tree is complete
-  and push-ready; creation + the first push + setting Pages to serve /docs need
-  the browser route under Victor's account.
-- **Served tree = `docs/` only** (GitHub Pages will serve /docs). Everything else
+  The v2 pack imports into shell 3 with identical content (Phase 3 was a
+  presentation rebuild only; harness round-trips prove it).
+- **Repo:** `Citoria11/dm-companion` (created via the browser route after the
+  connector's 403; local: this folder). Pushes go through the connector.
+- **Served tree = `docs/` only** (GitHub Pages serves /docs). Everything else
   (`_work/`) is the workshop and is never served.
-- **Expected Pages URL once created:** https://citoria11.github.io/dm-companion/
+- **Live URL:** https://citoria11.github.io/dm-companion/
 
 ## The privacy architecture (invariant, breaking it is a phase, not an accident)
 
@@ -57,10 +67,14 @@ Facts only. Every work brief starts here.
 
 ## The rig (_work/harness/)
 
-- `node _work/harness/smoke.js` — boot/import render of all six views, spotlight
-  glow logic, pack round-trip (incl. arc edits), publish-bundle gate, version
-  trio, size pin, grimoire token sanity (biblioteca hexes stay out), prep spine,
-  fold persistence across imports, the "Esta noche" card's date logic.
+- `node _work/harness/smoke.js` — 106 checks: boot/import render of all six
+  views, spotlight glow logic, pack round-trip (incl. arc edits), publish-bundle
+  gate, version trio, size pin, grimoire token sanity (biblioteca hexes stay
+  out), prep spine, fold persistence across imports, the "Esta noche" card's
+  date logic, plus Phase 3: typography tokens + the letter-size control,
+  per-view scheme defaults + persisted override, sheet open/close + focus
+  return, ledger-entry rendering (no `<table>` in Cofre), red-thread knots
+  tracking the Listo seals.
   jsdom is borrowed from the biblioteca harness's node_modules (absolute path).
 - Run it twice before any push (playbook rule).
 
@@ -72,6 +86,12 @@ Facts only. Every work brief starts here.
 
 ## Owed real-device checks (the ledger — a phase is not done until its checks are here)
 
+0. **(Phase 3, TOP) Real-phone readability pass:** Victor reads a full prep
+   session on the S25 in both schemes — serif at the default 17px and at his
+   chosen letter step, parchment in daylight and plum at night; the prep
+   document's flow (thread, knots, margin seals), sheet opening/closing by
+   thumb and swipe, and the ledger entries' scanability. This is the check
+   shell 3 exists for; nothing about readability is proven until he reads it.
 1. Phone fingerprint: import the Jan 3 pack on Victor's S25; all five views at
    360 px; fold behavior; the spotlight glow's readability at the table.
 2. Offline: load once, go airplane-mode, cold-reopen — the desk must be whole.

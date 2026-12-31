@@ -1,7 +1,7 @@
 "use strict";
 /* DM Companion worker. Shell cache only; the version probe is never intercepted.
    Data (the pack) lives in localStorage on the device, never in this worker. */
-const CACHE = "dmc-shell-v2";
+const CACHE = "dmc-shell-v3";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", e => {
