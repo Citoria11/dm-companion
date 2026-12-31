@@ -4,10 +4,23 @@ Facts only. Every work brief starts here.
 
 ## Now
 
-- **Shell 3** (Phase 3, 2026-12-30 — the elegance pass). The number lives ONLY in
+- **Shell 4** (Phase 4, 2026-12-30 — the staged prep flow). The number lives ONLY in
   `docs/version.json`; `SHELL_VERSION` (index.html) and the worker CACHE name
   (sw.js) must match it — the smoke harness checks the trio.
 - **Six views:** Preparación, En vivo, El Libro, **Arcos**, Cofre, Sesiones.
+- **Preparación is a staged journey (Phase 4):** a stage rail — Panorama →
+  Tejer → Tesoro → Mapas → Detalle → Mesa — over one document whose red thread
+  now carries a knot per STAGE, sealing as that stage's decisions complete.
+  Panorama = read-only DM-eyes overview (beats + stats strip + book anchor;
+  completes on his "Lo leí" seal). Tejer/Tesoro/Mapas = decision cards
+  (weave/accept-or-swap/choose; each stage completes when every candidate has
+  a decision, with a "sin decidir" counter). Detalle = the old prep document
+  reorganized per beat, woven choices visible inside their beat, per-beat
+  detail seals. Mesa = the summary + the door into En vivo, whose rail flags
+  woven beats and woven secrets. No stage locks another (guidance, not gates).
+  All stage content/decisions live in the pack's `prep` layer; a pack without
+  one grows a degraded layer at import from its forecast, loose ends, secrets
+  and arcs (empty Tesoro/Mapas report "empty", never fake-done).
 - **Identity — "grimoire desk":** plum-charcoal base, bone text, wax-seal
   crimson accent, muted arcane violet for book/table-state elements; gold
   survives only as low-opacity hairlines. Deliberately NOT the biblioteca's
@@ -19,18 +32,24 @@ Facts only. Every work brief starts here.
   the change crossfades. Reading text wears a serif stack (`--font-read`) at
   `--read-size` (five letter steps in `S.fontStep`, default 17px), line-height
   1.6, measure ~38em; UI chrome stays sans. Preparación is ONE flowing document
-  on a crimson thread (a knot per step, sealed when Listo, the next knot
-  ember-ringed); all detail (beat notes, cast cards, rules text, arc detail)
-  opens in a bottom sheet — no inline expansion anywhere in Prep. Cofre's
+  on a crimson thread (since Phase 4: a knot per stage, sealing as the stage's
+  decisions complete, the next knot ember-ringed); all detail (beat notes,
+  cast cards, rules text, arc detail, loot swaps, map notes) opens in a
+  bottom sheet — no inline expansion anywhere in Prep. Cofre's
   ledger is stacked ledger entries (no table); since Phase 3.1 the ledger
   and watch values DISPLAY as wrapped reading text and EDIT in the sheet,
   and a recovered thing wears a crimson wax-seal stamp in display mode. Arcos are thread cards: serif
   premise, stitched seed checkboxes, state as a seal, detail in the sheet.
-- **Current pack: v2** (`~/workspace/dm-companion-pack/pack-2027-01-03-v2.json`)
-  — adds the `arcs` layer and the research-enriched sourcebook; the v1 pack
-  file stays untouched alongside it, and the app degrades honestly without arcs.
-  The v2 pack imports into shell 3 with identical content (Phase 3 was a
-  presentation rebuild only; harness round-trips prove it).
+- **Current pack: v3** (`~/workspace/dm-companion-pack/pack-2027-01-03-v3.json`)
+  — everything in v2, plus the authored `prep` layer for the Jan 3 session:
+  panorama (module/section anchor, ≈240 min, 5 NPCs, 3-paragraph DM-eyes
+  overview), 17 tejido candidates (6 biblioteca loose threads, 2 choosable
+  secrets, 9 backstory/arc hooks — each with a one-line why and a suggested
+  beat), 4 fixed secrets shown as fixed, 6 loot suggestions (level-3,
+  book-flavored), 3 map suggestions with grid sizes and style notes. ALL
+  decisions start null — drafts for Victor to decide on. The v1/v2 pack files
+  stay untouched alongside it; both still import (v2 degrades via the
+  generated prep layer; v1 likewise).
 - **Repo:** `Citoria11/dm-companion` (created via the browser route after the
   connector's 403; local: this folder). Pushes go through the connector.
 - **Served tree = `docs/` only** (GitHub Pages serves /docs). Everything else
@@ -69,14 +88,19 @@ Facts only. Every work brief starts here.
 
 ## The rig (_work/harness/)
 
-- `node _work/harness/smoke.js` — 127 checks: boot/import render of all six
+- `node _work/harness/smoke.js` — 175 checks: boot/import render of all six
   views, spotlight glow logic, pack round-trip (incl. arc edits), publish-bundle
   gate, version trio, size pin, grimoire token sanity (biblioteca hexes stay
-  out), prep spine, fold persistence across imports, the "Esta noche" card's
-  date logic, plus Phase 3: typography tokens + the letter-size control,
-  per-view scheme defaults + persisted override, sheet open/close + focus
-  return, ledger-entry rendering (no `<table>` in Cofre), red-thread knots
-  tracking the Listo seals.
+  out), fold persistence across imports, the "Esta noche" card's date logic,
+  Phase 3: typography tokens + the letter-size control, per-view scheme
+  defaults + persisted override, sheet open/close + focus return, ledger-entry
+  rendering (no `<table>` in Cofre); Phase 4: stage rail rendering + stage
+  state logic, the v2-pack degradation (generated prep layer + counters),
+  pack v3 panorama stats + read-only beats + fixed secrets, candidate decision
+  persistence (weave/loot-swap/map status/detail seals), stage completion
+  counters, mapa brief composition, Detalle showing woven choices, Mesa
+  summary, Live woven flags, decisions surviving a round-trip, red-thread
+  knots tracking STAGE completion.
   jsdom is borrowed from the biblioteca harness's node_modules (absolute path).
 - Run it twice before any push (playbook rule).
 
@@ -88,7 +112,16 @@ Facts only. Every work brief starts here.
 
 ## Owed real-device checks (the ledger — a phase is not done until its checks are here)
 
-0. **(Phase 3 + 3.1, TOP) Victor's own readability verdict + the Cofre
+0. **(Phase 4, TOP) Victor's flow verdict:** shell 4 exists because Victor
+   rejected the old flow ("I don't understand the flow of the companion").
+   He preps one real session (Jan 3) through the staged journey on the S25:
+   does Panorama teach him the session at a glance, do the Tejer/Tesoro/Mapas
+   decisions feel like deciding rather than form-filling, does Detalle read
+   as HIS session once the choices land inside the beats, and does the rail
+   tell him where he is without thinking? His verdict on the FLOW is the
+   gate for everything the companion does next — nothing about the journey
+   is proven until he walks it.
+0b. **(Phase 3 + 3.1) Victor's own readability verdict + the Cofre
    re-check:** Victor reads a full prep session on the S25 in both schemes —
    serif at the default 17px and at his chosen letter step, parchment in
    daylight and plum at night; the prep document's flow (thread, knots,

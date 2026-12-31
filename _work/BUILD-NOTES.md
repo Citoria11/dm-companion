@@ -321,3 +321,114 @@ this corrective fixes exactly those, nothing else.
 - index.html is 66,344 B against the 120,000 B pin.
 - NOT proven here: the fixes on the real phone — they join owed-check #0 in
   STATE.md, narrowed accordingly.
+
+## Phase 4 — the staged prep flow (2026-12-30)
+
+Victor used shell 3 and rejected its FLOW (2026-12-30 23:30): "I don't
+understand the flow of the companion." His specification, in his words:
+prep goes from general to specific as a journey of decisions — first learn
+what's next (an overview in beats, with stats), then choose which loose
+threads, choosable secrets and backstory references weave into which beat,
+then decide items/loot, then decide maps (with an AI generation pipeline
+for gridded maps uploadable to D&D Beyond Maps), and only then add detail —
+ending with a full prep he can use during the session. Shell 3 → 4. The
+Phase 3 skin (typography, parchment/plum, sheets, ledger, thread) is
+unchanged; what changed is the ORGANIZATION of Preparación.
+
+**The stage model (as built)**
+- A stage rail sits at the head of Preparación — Panorama → Tejer → Tesoro
+  → Mapas → Detalle → Mesa — each chip carrying a mini-knot and its state
+  (✓ Listo / N sin decidir / — / →). Below it, the slim progress line counts
+  the five completable stages and Continuar jumps to the next unfinished
+  one. The document's red thread now carries a knot per STAGE, sealing as
+  that stage's decisions complete. No stage locks another: the rail is
+  guidance, not a gate, and any stage can be revisited at any time.
+- **Panorama (learn).** DM-eyes overview from the pack's `prep.panorama`:
+  book anchor (module + section), a stats strip (NPCs appearing, maps
+  needed, secrets in play, estimated length), the NPC roster line, the
+  overview prose, and the beats in order — read-only: no stars, no editors,
+  no choices. It completes on Victor's "Lo leí" seal (his word, stored in
+  the pack), exactly like every other mark in this app.
+- **Tejer (decide).** One choice card per candidate, grouped: biblioteca
+  loose threads / choosable secrets / backstory & arc hooks. Each card
+  carries a one-line why and a beat picker pre-set to the suggested beat;
+  Tejer assigns it, Dejar fuera sets it aside, Cambiar takes a decision
+  back. Secrets the story fixes are NOT choices: they render in their own
+  dashed group, marked Fijo, with no controls. The stage completes when
+  every candidate has a decision; the counter shows what is pending.
+- **Tesoro (decide).** Loot suggestion cards (name, description, why,
+  suggested beat): Aceptar attaches to a beat, Saltar sets aside, Cambiar
+  opens the swap sheet — edit name/description and the card wears a
+  "cambiado" mark while the original stays saved in the pack.
+- **Mapas (decide).** Map cards (name, purpose, beat, grid, style note):
+  Elegir moves a map sugerido → elegido and reveals its generation brief —
+  composed in-app from the map's purpose + the beat it serves + grid
+  constants (square grid, 100 px per square canvas, D&D Beyond Maps-ready)
+  + its style note. Status then advances by hand (generado → listo) and a
+  note field lives in the map's sheet. The app records choices and briefs;
+  it never fakes a generation — generation stays K-side, later.
+- **Detalle (specify).** The v3 prep document, reorganized: the diagnosis
+  drill (dashed-violet seal kept), the read-aloud recap, then per-beat
+  blocks — star, Ficha sheet (now headed by what was woven into that beat),
+  and a per-beat "Detalle listo" seal — with the woven threads, accepted
+  loot, chosen maps and assigned secrets rendered as chips INSIDE their
+  beat. Secrets fine-placement (the assign select, woven ones marked),
+  cast lines, rules lines, the loose-ends checklist and Publicar close the
+  stage, as before. Detalle completes per beat: stage pending = beats
+  without their seal.
+- **Mesa.** A summary line (beats, detailed beats, woven threads, accepted
+  loot, chosen maps — or an honest "no decisions yet") and the big door
+  into En vivo. Live consumes the finished prep: its pacing rail flags
+  beats carrying woven material (⌒ N tejidos), its secrets list flags
+  woven secrets, and the beat sheet in Detalle lists the woven contents.
+- Arcos content surfaces inside Tejer as backstory candidates; El Libro
+  feeds Panorama's anchor (module position). Sesiones/Cofre unchanged.
+
+**Pack v3 (authored, all drafts, zero decisions taken)**
+- `~/workspace/dm-companion-pack/pack-2027-01-03-v3.json` (built by
+  `build-pack-v3.py` alongside it; every v2 section carried over byte-equal
+  — the builder asserts it). New `prep` layer: panorama for Jan 3 (anchor:
+  module chapter 3, from the Crooked Tower to Downfall; ≈240 min = the sum
+  of the six forecast beats; 5 NPCs; a three-paragraph DM-eyes overview);
+  17 tejido candidates — the 6 loose ends (the blindfold delivery, Tlahco's
+  level gap, Divad's archetype, the leaf's unclaimed price, Ana Elizabeth's
+  unconfirmed character, the unicorn horn's undecided home), 2 choosable
+  secrets (revealing Talavar; teaching the widdershins weakness), 9
+  backstory hooks (Arlet's region tell, Braunduril's seismic sense, Groto
+  the court chef, Divad–Agdon, Tlahco's empty chair, the reverse eye-flash,
+  the watching lornling, Talavar naming the Cauldron, the horn's rumor) —
+  each with a one-line why and a suggested beat; 4 fixed secrets (the
+  watching eyes, the carved chair, Tinsel's friendship, the hags' literal
+  truths); 6 loot suggestions (water-breathing potion, trackless swamp
+  boots, swamp-gas lantern, Soggy Court tokens, waterproof inkwell,
+  swamp antidote — level-3, book-flavored, each with its why); 3 maps
+  (the tower interior 20×24, the marsh crossing 30×22, Downfall 28×28 —
+  with purposes and style notes). Every decision field starts null.
+
+**Compatibility: extend, don't break**
+- The pack schema only grew (new `prep` section; `detailDone` on beats).
+  v1/v2 packs still import: `ensurePrep` grows a degraded layer at import
+  from the forecast (panorama: module = campaign name, section = the book
+  position, length = the beats' sum, NPCs = the cast), the loose ends, the
+  secrets deck (all choosable — fixed-ness is pack-v3 knowledge) and the
+  arcs; Tesoro/Mapas start empty and report "empty", never fake-done.
+  Decisions persist in the pack state and survive export/import round-trips
+  (harness-proven).
+
+**Verification**
+- Smoke harness: 175 checks, 0 failures — run twice, identical (127 prior,
+  adapted where surfaces moved: prep steps→stages in §2, spine→rail +
+  degradation in §11, knots-per-stage in §16, drill/detail seals in §17;
+  new §18 covers the whole Phase 4 surface on pack v3: rail order, stage
+  counters, panorama stats + read-only proof, fixed secrets without
+  controls, weave/loot/map/detail decision flows and their Detalle/Mesa/
+  Live reflections, brief composition, round-trip persistence).
+- Spoiler grep over the whole repo tree (word-boundary, pack proper
+  names): **zero hits**. (A substring sweep flags "D&D Beyond Maps" — the
+  platform name Victor's own brief requires, not campaign content; one
+  harness fixture that held a realm name as a literal was rewritten to read
+  the value from the pack, per the Phase 2 precedent.)
+- index.html is 92,980 B against the 120,000 B pin.
+- NOT proven here (owed, STATE.md ledger item 0 — the new TOP item):
+  Victor's flow verdict on a real prep. Shell 4 is a claim about how prep
+  should FEEL; only his walk through the Jan 3 journey settles it.

@@ -7,6 +7,7 @@ const { JSDOM } = require("/home/hatch/workspace/campaign-library/harness/node_m
 const ROOT = path.join(__dirname, "..", "..");
 const DOCS = path.join(ROOT, "docs");
 const PACK = JSON.parse(fs.readFileSync("/home/hatch/workspace/dm-companion-pack/pack-2027-01-03.json", "utf8"));
+const PACK3 = JSON.parse(fs.readFileSync("/home/hatch/workspace/dm-companion-pack/pack-2027-01-03-v3.json", "utf8"));
 const html = fs.readFileSync(path.join(DOCS, "index.html"), "utf8");
 
 let pass = 0, fail = 0;
@@ -27,7 +28,7 @@ ok(w.DMC && typeof w.DMC.importPack === "function", "DMC hooks exposed");
 ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK))) === true, "pack imports");
 const beats = PACK.forecast.beats.length;
 ok(w.document.querySelectorAll("[data-act='star']").length === beats, "prep renders all forecast beats (" + beats + ")");
-ok(w.document.querySelectorAll("main .step").length === 8, "prep renders 8 steps in the document (drill + 7 steps)");
+ok(w.document.querySelectorAll("main .step.stage").length === 6, "prep renders the 6 stage sections of the journey");
 ok(w.document.querySelector("textarea[data-bind='recap']").value.length > 40, "recap pre-filled");
 const tabs = ["live", "book", "vault", "sessions"];
 for (const tab of tabs) {
@@ -168,13 +169,28 @@ ok(w.DMC.state.data.arcs[0].state === "replaced", "arc state survives round-trip
 ok(w.DMC.state.data.arcs[1].beats.some(b => b.text === "MOMENTO DE PRUEBA"), "arc beat survives round-trip");
 w.close();
 
-/* 11 — prep spine counts the 7 steps; folds survive a pack import */
+/* 11 — Phase 4 degradation: a v2 pack (no prep layer) grows one from its own
+   forecast, loose ends, secrets and arcs; the rail counts honestly.
+   Folds survive a pack import. */
 w = boot();
 w.DMC.importPack(JSON.parse(JSON.stringify(PACK2)));
+ok(w.DMC.state.data.prep && !!w.DMC.state.data.prep.panorama, "v2 pack grows a prep layer at import");
+const degCand = PACK2.looseEnds.length + PACK2.secrets.length + PACK2.arcs.length;
+ok(w.DMC.state.data.prep.weave.length === degCand,
+  "degraded tejido candidates derive from loose ends + secrets + arcs (" + degCand + ")");
+ok(w.DMC.state.data.prep.panorama.estMinutes ===
+   PACK2.forecast.beats.reduce((n, b) => n + (b.minutes || 0), 0),
+  "degraded panorama length is the sum of the beats");
+ok(w.DMC.stageState("tejer").pending === degCand, "every degraded candidate starts undecided");
+ok(w.DMC.stageState("tesoro").state === "empty" && w.DMC.stageState("mapas").state === "empty",
+  "stages without candidates report empty, never fake-done");
 w.DMC.state.tab = "prep"; w.DMC._render();
-ok(w.document.getElementById("main").textContent.includes("0 de 7"), "spine starts at 0 de 7");
-w.DMC.state.done.recap = true; w.DMC._render();
-ok(w.document.getElementById("main").textContent.includes("1 de 7"), "spine counts a finished step");
+ok(w.document.querySelectorAll(".stagechip").length === 6, "stage rail renders the six stages");
+ok(w.document.querySelectorAll("[data-stage]").length === 6, "the document carries the six stage sections");
+ok(w.document.getElementById("main").textContent.includes(degCand + " sin decidir"),
+  "the rail shows the undecided count");
+w.DMC.state.data.prep.weave[0].decision = "out"; w.DMC.state.data.prep.weave[0].beat = null;
+ok(w.DMC.stageState("tejer").pending === degCand - 1, "a decision lowers the sin-decidir counter");
 w.DMC.state.folds["b1"] = false;
 w.DMC.importPack(JSON.parse(JSON.stringify(PACK2)));
 w.DMC.state.tab = "book"; w.DMC._render();
@@ -271,19 +287,20 @@ ok(w.document.querySelector("#sheetBody textarea[data-bind='rules.0.body']") !==
 w.DMC.closeSheet();
 w.close();
 
-/* 16 — Phase 3 red thread: knots track the Listo seals */
+/* 16 — Phase 4 red thread: a knot per STAGE, sealing as its decisions complete */
 w = boot();
-w.DMC.importPack(JSON.parse(JSON.stringify(PACK2)));
+w.DMC.importPack(JSON.parse(JSON.stringify(PACK3)));
 w.DMC.state.tab = "prep"; w.DMC._render();
-ok(w.document.querySelectorAll(".doc .knot").length === 8, "the thread carries a knot per step (drill + 7)");
-ok(w.document.querySelectorAll(".knot.next").length === 1, "exactly one next knot at 0 de 7");
-ok(w.document.querySelector('[data-step="recap"] .knot').classList.contains("next"),
-  "the first unfinished knot is next");
-w.document.querySelector('[data-act="done-toggle"][data-k="recap"]').click();
-ok(w.document.querySelector('[data-step="recap"] .knot').classList.contains("done"),
-  "marking Listo seals the knot");
-ok(w.document.querySelector('[data-step="forecast"] .knot').classList.contains("next"),
-  "the next knot advances to the following step");
+ok(w.document.querySelectorAll(".doc .knot").length === 6, "the thread carries a knot per stage (6)");
+ok(w.document.querySelectorAll(".knot.next").length === 1, "exactly one next knot before any decision");
+ok(w.document.querySelector('[data-stage="panorama"] .knot').classList.contains("next"),
+  "panorama is next until it is read");
+w.document.querySelector('[data-act="pano-toggle"]').click();
+ok(w.DMC.state.data.prep.panorama.read === true, "the Lo leí seal is his word, stored in the pack");
+ok(w.document.querySelector('[data-stage="panorama"] .knot').classList.contains("done"),
+  "reading seals the panorama knot");
+ok(w.document.querySelector('[data-stage="tejer"] .knot').classList.contains("next"),
+  "the next knot advances to Tejer");
 ok(w.document.querySelectorAll(".knot.next").length === 1, "still exactly one next knot");
 w.close();
 
@@ -337,14 +354,120 @@ w = boot();
 w.DMC.importPack(JSON.parse(JSON.stringify(PACK2)));
 w.DMC.state.tab = "prep"; w.DMC._render();
 ok(w.document.querySelector('[data-step="drill"] .sealbtn').classList.contains("drill"),
-  "paso cero seal is visually distinct from the seven");
-ok(w.document.querySelector('[data-step="drill"] .knot').classList.contains("drill"),
-  "paso cero knot is visually distinct from the seven");
-ok(!w.document.querySelector('[data-step="recap"] .sealbtn').classList.contains("drill") &&
-   !w.document.querySelector('[data-step="recap"] .knot').classList.contains("drill"),
-  "numbered steps keep the plain crimson seal and knot");
-ok(w.document.getElementById("main").textContent.includes("0 de 7"),
-  "spine still counts only the 7 steps (counting logic untouched)");
+  "the drill seal (now inside Detalle) stays visually distinct, dashed violet");
+const beatSeal = w.document.querySelector('[data-act="beat-detail"]');
+ok(beatSeal !== null && !beatSeal.classList.contains("drill"),
+  "per-beat detail seals keep the plain crimson");
+ok(w.document.getElementById("main").textContent.includes("0 / 5"),
+  "the rail counts the five completable stages (Mesa is the destination)");
+w.close();
+
+/* 18 — Phase 4: the staged flow on pack v3 — panorama stats, tejido decisions,
+   tesoro accept/swap, mapa briefs + status, detalle seals, mesa, live flags */
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK3))) === true, "pack v3 imports");
+ok(w.DMC.state.data.prep.panorama.module === PACK3.prep.panorama.module &&
+   w.DMC.state.data.prep.panorama.overview === PACK3.prep.panorama.overview,
+  "pack v3 carries its own authored panorama (not a generated one)");
+ok(w.DMC.state.data.prep.generated !== true, "pack v3 prep layer is authored, not degraded");
+w.DMC.state.tab = "prep"; w.DMC._render();
+const railNames = [...w.document.querySelectorAll(".stagechip .sname")].map(e => e.textContent);
+ok(["Panorama", "Tejer", "Tesoro", "Mapas", "Detalle", "Mesa"].every((n, i) => railNames[i] === n),
+  "stage rail names the journey in order (" + railNames.join(" → ") + ")");
+ok(w.DMC.stageState("panorama").state === "pending" &&
+   w.DMC.stageState("tejer").pending === PACK3.prep.weave.length &&
+   w.DMC.stageState("tesoro").pending === PACK3.prep.loot.length &&
+   w.DMC.stageState("mapas").pending === PACK3.prep.maps.length &&
+   w.DMC.stageState("detalle").pending === PACK3.forecast.beats.length,
+  "every stage starts honestly undecided on the fresh pack");
+const pano = w.document.querySelector('[data-stage="panorama"]');
+const statVals = [...pano.querySelectorAll(".statchip b")].map(e => e.textContent);
+ok(statVals[0] === String(PACK3.prep.panorama.npcs.length), "panorama stats: NPC count (" + statVals[0] + ")");
+ok(statVals[1] === String(PACK3.prep.maps.length), "panorama stats: maps needed (" + statVals[1] + ")");
+ok(statVals[2] === String(PACK3.secrets.length), "panorama stats: secrets in play (" + statVals[2] + ")");
+ok(statVals[3].includes(String(PACK3.prep.panorama.estMinutes)), "panorama stats: estimated length (" + statVals[3] + ")");
+ok(pano.textContent.includes(PACK3.prep.panorama.overview.slice(0, 40)), "panorama carries the DM-eyes overview");
+ok(pano.querySelectorAll("[data-act='star']").length === 0 &&
+   pano.querySelectorAll("textarea").length === 0 &&
+   pano.querySelectorAll("[data-act='weave-in']").length === 0,
+  "panorama is read-only: no stars, no editors, no choices");
+const tej = w.document.querySelector('[data-stage="tejer"]');
+ok(tej.querySelectorAll("[data-act='weave-in']").length === PACK3.prep.weave.length,
+  "tejer offers one choice card per candidate (" + PACK3.prep.weave.length + ")");
+ok(tej.textContent.includes("Fijos por la historia"), "fixed secrets are shown as fixed, apart");
+ok(PACK3.prep.fixed.every(f => tej.textContent.includes(f.title)), "every fixed secret renders");
+ok(![...tej.querySelectorAll(".cand.fixed [data-act]")].length, "fixed secrets carry no decision controls");
+/* weave a decision and watch it land inside its beat in Detalle */
+const venda = PACK3.prep.weave.find(c => c.id === "w-venda");
+w.document.querySelector("[data-act='weave-in'][data-id='w-venda']").click();
+const c0 = w.DMC.state.data.prep.weave.find(c => c.id === "w-venda");
+ok(c0.decision === "in" && c0.beat === venda.suggestedBeat, "weaving stores the decision + beat in the pack");
+ok(w.DMC.stageState("tejer").pending === PACK3.prep.weave.length - 1, "tejer counter drops by one");
+ok(w.document.querySelector('[data-stage="detalle"]').textContent.includes(venda.title),
+  "the woven thread shows inside its beat in Detalle");
+w.document.querySelector("[data-act='weave-out'][data-id='w-cuerno-casa']").click();
+ok(w.DMC.state.data.prep.weave.find(c => c.id === "w-cuerno-casa").decision === "out",
+  "leaving a thread out is also a decision");
+w.document.querySelector("[data-act='weave-reset'][data-id='w-cuerno-casa']").click();
+ok(w.DMC.state.data.prep.weave.find(c => c.id === "w-cuerno-casa").decision === null,
+  "a decision can be taken back (guidance, not a gate)");
+/* tesoro: accept one, swap another */
+w.document.querySelector("[data-act='loot-in'][data-id='l-respiracion']").click();
+const l0 = w.DMC.state.data.prep.loot.find(x => x.id === "l-respiracion");
+ok(l0.decision === "in" && l0.beat === PACK3.prep.loot.find(x => x.id === "l-respiracion").suggestedBeat,
+  "accepting loot attaches it to its beat");
+ok(w.document.querySelector('[data-stage="detalle"]').textContent.includes(l0.name),
+  "accepted loot shows inside its beat in Detalle");
+w.document.querySelector("[data-act='loot-sheet'][data-i='1']").click();
+const nameInp = w.document.querySelector("#sheetBody input[data-bind='prep.loot.1.name']");
+ok(nameInp !== null, "the swap sheet edits the suggestion");
+nameInp.value = "NOMBRE CAMBIADO EN LA MESA";
+nameInp.dispatchEvent(new w.Event("input", { bubbles: true }));
+w.DMC.closeSheet();
+const l1 = w.DMC.state.data.prep.loot[1];
+ok(l1.name === "NOMBRE CAMBIADO EN LA MESA" && l1.origName === PACK3.prep.loot[1].origName,
+  "a swap replaces the name and keeps the original");
+ok(w.document.querySelector('[data-stage="tesoro"]').textContent.includes("cambiado"),
+  "the swapped card wears its cambiado mark");
+/* mapas: the brief is composed from the beat + grid + style constants */
+const brief = w.DMC.briefFor(w.DMC.state.data.prep.maps[0]);
+ok(brief.includes("20 × 24") && brief.includes("2000 × 2400") && brief.includes("D&D Beyond Maps"),
+  "map brief carries the grid and the D&D Beyond canvas");
+ok(brief.includes(PACK3.forecast.beats.find(b => b.id === "b-torre").title),
+  "map brief names the beat it serves");
+ok(brief.includes(PACK3.prep.maps[0].style.slice(0, 24)), "map brief carries the style note");
+w.document.querySelector("[data-act='map-in'][data-id='m-torre']").click();
+const m0 = w.DMC.state.data.prep.maps[0];
+ok(m0.decision === "in" && m0.status === "elegido", "choosing a map moves it to elegido");
+ok(w.document.querySelector('[data-stage="mapas"]').textContent.includes("Brief de generación"),
+  "a chosen map shows its generation brief (the app records; it never fakes a generation)");
+const statusSel = w.document.querySelector("select[data-map-status='m-torre']");
+statusSel.value = "generado";
+statusSel.dispatchEvent(new w.Event("change", { bubbles: true }));
+ok(w.DMC.state.data.prep.maps[0].status === "generado", "map status advances by hand: sugerido → elegido → generado");
+ok(w.document.querySelector('[data-stage="detalle"]').textContent.includes("Interior de la Torre Torcida"),
+  "the chosen map shows inside its beat in Detalle");
+/* detalle: per-beat seals complete the stage */
+ok(w.DMC.stageState("detalle").pending === PACK3.forecast.beats.length, "detalle starts fully unsealed");
+w.document.querySelector("[data-act='beat-detail'][data-id='b-apertura']").click();
+ok(w.DMC.state.data.forecast.beats[0].detailDone === true, "the beat detail seal writes into the pack");
+ok(w.DMC.stageState("detalle").pending === PACK3.forecast.beats.length - 1, "detalle counter drops per sealed beat");
+/* mesa summarizes; live flags the woven secret + beat */
+const mesaTxt = w.document.querySelector('[data-stage="mesa"]').textContent;
+ok(mesaTxt.includes("1 hilos tejidos") && mesaTxt.includes("1 tesoros aceptados") && mesaTxt.includes("1 mapas elegidos"),
+  "mesa summarizes the decisions taken");
+w.DMC.state.tab = "live"; w.DMC._render();
+ok(w.document.querySelector(".rail").textContent.includes("tejidos"),
+  "the live rail flags beats that carry woven material");
+/* decisions survive an export/import round-trip */
+const exported3 = JSON.parse(JSON.stringify(w.DMC.state.data));
+w.close();
+w = boot();
+ok(w.DMC.importPack(exported3) === true, "pack v3 re-imports after decisions");
+ok(w.DMC.state.data.prep.weave.find(c => c.id === "w-venda").decision === "in",
+  "weave decision survives round-trip");
+ok(w.DMC.state.data.prep.maps[0].status === "generado", "map status survives round-trip");
+ok(w.DMC.state.data.forecast.beats[0].detailDone === true, "detail seal survives round-trip");
 w.close();
 
 console.log("SMOKE: " + pass + " pass, " + fail + " fail");
