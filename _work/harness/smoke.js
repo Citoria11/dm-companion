@@ -500,5 +500,22 @@ ok(wcur.textContent.includes(otherBeat.title),
   "changing the picker updates the named beat beside it");
 w.close();
 
+/* 20 — Phase 4.2: the Tesoro picker's chosen beat stays identifiable as
+   text beside the picker, exactly like Tejer's (4.1) */
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK3))) === true, "pack v3 imports (4.2 checks)");
+w.DMC.state.tab = "prep"; w.DMC._render();
+const lsel = w.document.querySelector("[data-loot-sel]");
+const lcur = w.document.querySelector('[data-loot-cur="' + lsel.dataset.lootSel + '"]');
+const firstLoot = PACK3.prep.loot.find(c => c.id === lsel.dataset.lootSel);
+ok(lcur !== null && lcur.textContent.includes(beatName(firstLoot.suggestedBeat)),
+  "the tesoro card names its chosen beat as text beside the picker");
+const otherBeatL = PACK3.forecast.beats.find(b => b.id !== lsel.value);
+lsel.value = otherBeatL.id;
+lsel.dispatchEvent(new w.Event("change", { bubbles: true }));
+ok(lcur.textContent.includes(otherBeatL.title),
+  "changing the tesoro picker updates the named beat beside it");
+w.close();
+
 console.log("SMOKE: " + pass + " pass, " + fail + " fail");
 process.exit(fail ? 1 : 0);

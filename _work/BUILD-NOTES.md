@@ -466,3 +466,18 @@ reachable only by sideways scrolling.
 - index.html is 93,495 B against the 120,000 B pin.
 - NOT proven here: the 2×2 wrap on Victor's real phone at his width — it
   joins owed-check #0 in STATE.md.
+
+## Phase 4.2 — Tesoro picker beat label (2026-12-30, corrective; shell stays v4)
+
+The follow-up Phase 4.1 flagged: Tesoro's loot cards share Tejer's native
+select pattern, so at phone width the closed picker truncates the beat
+title and the card never says which beat a suggestion is aimed at. The card
+now names its assigned beat as text beside the picker (`→ <beat title>`,
+`data-loot-cur`), initialized from the suggestion and updated live by the
+picker's change handler — the identical remedy 4.1 gave Tejer, nothing else
+changed. Smoke harness: 186 checks, 0 failures, run twice identical (183
+prior + new §20: the tesoro card's named beat and its live update on
+change). Spoiler grep (word-boundary, pack proper names) over `docs/`:
+zero hits — the sweep flags only generic words and the "D&D Beyond Maps"
+platform name, as in Phase 4. NOT proven here: the label on Victor's real
+phone — it joins owed-check #0 in STATE.md.

@@ -94,7 +94,7 @@ Facts only. Every work brief starts here.
 
 ## The rig (_work/harness/)
 
-- `node _work/harness/smoke.js` — 183 checks: boot/import render of all six
+- `node _work/harness/smoke.js` — 186 checks: boot/import render of all six
   views, spotlight glow logic, pack round-trip (incl. arc edits), publish-bundle
   gate, version trio, size pin, grimoire token sanity (biblioteca hexes stay
   out), fold persistence across imports, the "Esta noche" card's date logic,
@@ -108,7 +108,8 @@ Facts only. Every work brief starts here.
   summary, Live woven flags, decisions surviving a round-trip, red-thread
   knots tracking STAGE completion; Phase 4.1: the stats-strip wrap CSS pins,
   all four panorama stats rendering in the wrapping strip, and the Tejer
-  picker's named beat + its live update on change.
+  picker's named beat + its live update on change; Phase 4.2: the same
+  named-beat + live-update checks for the Tesoro picker.
   jsdom is borrowed from the biblioteca harness's node_modules (absolute path).
 - Run it twice before any push (playbook rule).
 
@@ -130,7 +131,8 @@ Facts only. Every work brief starts here.
    gate for everything the companion does next — nothing about the journey
    is proven until he walks it. Includes the 4.1 re-check: Panorama's four
    stats in a 2×2 grid at his phone's width with no sideways scroll, and a
-   Tejer card's chosen beat readable as text beside its picker.
+   Tejer card's chosen beat readable as text beside its picker — and the
+   4.2 equivalent: a Tesoro card's chosen beat readable beside its picker.
 0b. **(Phase 3 + 3.1) Victor's own readability verdict + the Cofre
    re-check:** Victor reads a full prep session on the S25 in both schemes —
    serif at the default 17px and at his chosen letter step, parchment in

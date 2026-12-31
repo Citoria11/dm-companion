@@ -862,7 +862,8 @@ function lootHTML(){
     if(!it.decision){
       const def=lootSel[it.id] || it.suggestedBeat || (((d.forecast||{}).beats||[])[0]||{}).id || "";
       h+='<div class="decrow"><label class="lbl" style="margin:0">'+t("assignBeat")+'</label>'
-        + '<select data-loot-sel="'+esc(it.id)+'">'+beatOptions(def)+'</select></div>'
+        + '<select data-loot-sel="'+esc(it.id)+'">'+beatOptions(def)+'</select>'
+        + '<span class="small mut" data-loot-cur="'+esc(it.id)+'">→ '+esc(beatTitle(def))+'</span></div>'
         + '<div class="decrow"><button class="btn gold small" data-act="loot-in" data-id="'+esc(it.id)+'">'+t("accept")+'</button>'
         + '<button class="btn small" data-act="loot-sheet" data-i="'+i+'">'+t("swap")+'</button>'
         + '<button class="btn small" data-act="loot-out" data-id="'+esc(it.id)+'">'+t("skip")+'</button></div>';
@@ -1359,7 +1360,10 @@ document.addEventListener("change", e=>{
     const card=el.closest(".cand"), cur=card && card.querySelector("[data-weave-cur]");
     if(cur) cur.textContent="→ "+beatTitle(el.value);
     return; }
-  if(el.dataset && el.dataset.lootSel){ lootSel[el.dataset.lootSel]=el.value; return; }
+  if(el.dataset && el.dataset.lootSel){ lootSel[el.dataset.lootSel]=el.value;
+    const card=el.closest(".cand"), cur=card && card.querySelector("[data-loot-cur]");
+    if(cur) cur.textContent="→ "+beatTitle(el.value);
+    return; }
   if(el.dataset && el.dataset.mapStatus && D()){ const p=prepOf();
     const m=(p.maps||[]).find(x=>x.id===el.dataset.mapStatus);
     if(m){ m.status=el.value; save(); render(); } return; }
