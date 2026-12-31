@@ -22,7 +22,9 @@ Facts only. Every work brief starts here.
   on a crimson thread (a knot per step, sealed when Listo, the next knot
   ember-ringed); all detail (beat notes, cast cards, rules text, arc detail)
   opens in a bottom sheet — no inline expansion anywhere in Prep. Cofre's
-  ledger is stacked ledger entries (no table). Arcos are thread cards: serif
+  ledger is stacked ledger entries (no table); since Phase 3.1 the ledger
+  and watch values DISPLAY as wrapped reading text and EDIT in the sheet,
+  and a recovered thing wears a crimson wax-seal stamp in display mode. Arcos are thread cards: serif
   premise, stitched seed checkboxes, state as a seal, detail in the sheet.
 - **Current pack: v2** (`~/workspace/dm-companion-pack/pack-2027-01-03-v2.json`)
   — adds the `arcs` layer and the research-enriched sourcebook; the v1 pack
@@ -67,7 +69,7 @@ Facts only. Every work brief starts here.
 
 ## The rig (_work/harness/)
 
-- `node _work/harness/smoke.js` — 106 checks: boot/import render of all six
+- `node _work/harness/smoke.js` — 127 checks: boot/import render of all six
   views, spotlight glow logic, pack round-trip (incl. arc edits), publish-bundle
   gate, version trio, size pin, grimoire token sanity (biblioteca hexes stay
   out), prep spine, fold persistence across imports, the "Esta noche" card's
@@ -86,12 +88,18 @@ Facts only. Every work brief starts here.
 
 ## Owed real-device checks (the ledger — a phase is not done until its checks are here)
 
-0. **(Phase 3, TOP) Real-phone readability pass:** Victor reads a full prep
-   session on the S25 in both schemes — serif at the default 17px and at his
-   chosen letter step, parchment in daylight and plum at night; the prep
-   document's flow (thread, knots, margin seals), sheet opening/closing by
-   thumb and swipe, and the ledger entries' scanability. This is the check
-   shell 3 exists for; nothing about readability is proven until he reads it.
+0. **(Phase 3 + 3.1, TOP) Victor's own readability verdict + the Cofre
+   re-check:** Victor reads a full prep session on the S25 in both schemes —
+   serif at the default 17px and at his chosen letter step, parchment in
+   daylight and plum at night; the prep document's flow (thread, knots,
+   margin seals), sheet opening/closing by thumb and swipe. PLUS the
+   Phase 3.1 Cofre re-check on the real phone: ledger values now wrap in
+   full (no clipped inputs), tapping an entry opens its edit sheet, and the
+   recovered wax seal shows in display mode; also glance at the En vivo
+   party strip's edge fade/snap and the dashed-violet paso cero seal. K's
+   browser fingerprint already verified these render; Victor's eyes are the
+   verdict shell 3 exists for — nothing about readability is proven until
+   he reads it.
 1. Phone fingerprint: import the Jan 3 pack on Victor's S25; all five views at
    360 px; fold behavior; the spotlight glow's readability at the table.
 2. Offline: load once, go airplane-mode, cold-reopen — the desk must be whole.

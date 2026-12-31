@@ -101,9 +101,11 @@ label.lbl{display:block;font-size:12px;color:var(--ink-dim);margin:10px 0 4px;le
 .pill.hot{color:var(--onaccent);background:var(--crimson);border-color:var(--crimson);font-weight:bold}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:560px){.grid2{grid-template-columns:1fr}}
-.statstrip{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px}
+.statstrip{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 30px),transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 30px),transparent 100%)}
 .statchip{flex:none;background:var(--bg2);border:1px solid var(--line);border-radius:10px;
-  padding:8px 11px;min-width:104px;text-align:center}
+  padding:8px 11px;min-width:104px;text-align:center;scroll-snap-align:start}
 .statchip b{display:block;font-size:16px;color:var(--crimson-hi)}
 .statchip span{font-size:11px;color:var(--ink-dim)}
 .spot{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
@@ -174,6 +176,10 @@ footer{color:var(--ink-dim);font-size:11px;text-align:center;padding:8px 0 2px}
   border:2px solid var(--crimson);background:var(--bg);z-index:1}
 .knot.done{background:var(--crimson);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 5px var(--crimson)}
 .knot.next{border-color:var(--ember);box-shadow:0 0 0 5px var(--nextglow)}
+.knot.drill{border-color:var(--violet);border-style:dashed}
+.knot.drill.done{background:var(--violet);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 5px var(--violet)}
+.sealbtn.drill::before{border-color:var(--violet);border-style:dashed}
+.sealbtn.drill.on::before{background:var(--violet)}
 .step-head{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .step-head h3{font-family:var(--font-read);font-variant:small-caps;letter-spacing:.5px;
   margin:0;font-size:19px;color:var(--ink);font-weight:normal}
@@ -217,9 +223,14 @@ footer{color:var(--ink-dim);font-size:11px;text-align:center;padding:8px 0 2px}
   font-family:var(--font-read);font-size:16.5px;color:var(--ink)}
 .le-row input[type=text]:focus{outline:none;border-bottom:1.5px solid var(--crimson)}
 .le-row textarea{flex:1}
-.recseal{display:inline-block;border:2px solid var(--crimson);color:var(--crimson-hi);
-  border-radius:6px;padding:2px 10px;font-variant:small-caps;font-weight:bold;font-size:13px;
-  transform:rotate(-4deg);background:var(--chevbg)}
+.recseal{display:inline-flex;align-items:center;gap:7px;color:var(--crimson-hi);
+  font-variant:small-caps;font-weight:bold;font-size:13px;letter-spacing:.4px}
+.recseal .rs-dot{width:30px;height:30px;flex:none;border-radius:50%;background:var(--crimson);
+  color:var(--onaccent);display:inline-grid;place-content:center;font-size:15px;font-weight:bold;
+  transform:rotate(-8deg);box-shadow:inset 0 0 0 2px rgba(0,0,0,.22),inset 0 0 0 4px rgba(255,255,255,.20)}
+.le-val{flex:1;min-width:0;font-family:var(--font-read);font-size:16.5px;line-height:1.55;
+  color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word}
+.ledger-entry[data-act]{cursor:pointer}
 .le-head{display:flex;align-items:center;gap:10px;padding:6px 0 2px}
 .le-head .le-char{font-size:18px;color:var(--crimson-hi)}
 .le-head .recseal{margin-left:auto}
@@ -504,13 +515,30 @@ function arcSheetBody(i){
     + '<label class="lbl">'+t("payoffL")+'</label><textarea class="rt" data-bind="arcs.'+i+'.payoff">'+esc(a.payoff||"")+'</textarea>'
     + '<div style="margin-top:12px"><button class="btn small" data-act="del-arc" data-i="'+i+'">'+t("del")+'</button></div>';
 }
-const SHEETBUILD={beat:beatSheetBody, cast:castSheetBody, rule:ruleSheetBody, arc:arcSheetBody};
+function ledgerSheetBody(i){
+  const d=D(); const r=(d.ledger||[])[i]; if(!r) return "";
+  return [["character","char"],["lostThing","lost"],["handicap","handicap"],["holder","holder"],
+    ["thief","thief"],["location","place"],["recoveredItem","recoveredItem"]]
+    .map(c=>'<label class="lbl">'+esc(t(c[1]))+'</label>'
+      + '<input type="text" data-bind="ledger.'+i+'.'+c[0]+'" value="'+esc(r[c[0]]||"")+'">').join("")
+    + '<label class="checkline"><input type="checkbox" data-bind-check="ledger.'+i+'.recovered"'+(r.recovered?" checked":"")+'><span>'+t("recovered")+'</span></label>';
+}
+function watchSheetBody(){
+  const d=D(); const w2=d.watch||{};
+  return '<label class="lbl">'+t("watch")+'</label><textarea class="rt" data-bind="watch.status">'+esc(w2.status||"")+'</textarea>'
+    + '<label class="lbl">'+t("state")+'</label><input type="text" data-bind="watch.stage" value="'+esc(w2.stage||"")+'">'
+    + '<label class="lbl">'+t("notes")+'</label><textarea class="rt" data-bind="watch.note">'+esc(w2.note||"")+'</textarea>';
+}
+const SHEETBUILD={beat:beatSheetBody, cast:castSheetBody, rule:ruleSheetBody, arc:arcSheetBody,
+  ledger:ledgerSheetBody, watch:watchSheetBody};
 function sheetTitle(kind,i){
   const d=D(); if(!d) return "";
   if(kind==="beat") return (d.forecast.beats[i]||{}).title||"";
   if(kind==="cast") return (d.cast[i]||{}).name||"";
   if(kind==="rule") return (d.rules[i]||{}).title||"";
   if(kind==="arc") return (d.arcs[i]||{}).title||"";
+  if(kind==="ledger") return (d.ledger[i]||{}).character||"";
+  if(kind==="watch") return (d.watch||{}).title||"";
   return "";
 }
 function openSheet(kind,i,opener){
@@ -532,8 +560,11 @@ function closeSheet(){
   const w=document.getElementById("sheetWrap"); if(!w) return;
   if(!w.classList.contains("open")){ sheetCtx=null; return; }
   w.classList.remove("open");
+  const kind=sheetCtx && sheetCtx.kind;
   if(sheetCtx && sheetCtx.ret && sheetCtx.ret.focus) sheetCtx.ret.focus();
   sheetCtx=null;
+  /* ledger/watch edits happen in the sheet; repaint their display on close */
+  if(kind==="ledger" || kind==="watch") render();
 }
 /* ---------- PREP: one flowing document on a red thread ---------- */
 function beatTitle(id){ const b=(D().forecast.beats||[]).find(x=>x.id===id); return b? b.title : id; }
@@ -570,11 +601,12 @@ function stepHTML(key, label, bodyHTML, doneKey){
   const done = doneKey ? !!S.done[doneKey] : false;
   const nxt = STEP7.find(s2=>!S.done[s2[0]]);
   const isNext = !!doneKey && !!nxt && nxt[0]===doneKey;
+  const isDrill = doneKey==="drill";
   return '<section class="step" data-step="'+key+'" id="step-'+key+'">'
-    + '<span class="knot'+(done?" done":"")+(isNext?" next":"")+'"></span>'
+    + '<span class="knot'+(done?" done":"")+(isNext?" next":"")+(isDrill?" drill":"")+'"></span>'
     + '<div class="step-head"><h3>'+esc(label)+'</h3>'
     + (doneKey? '<span class="step-acts"><span class="mut small">'+t("done")+'</span>'
-      + '<span class="sealwrap"><button class="sealbtn'+(done?" on":"")+'" data-act="done-toggle" data-k="'+doneKey+'" aria-label="'+t("done")+'">'
+      + '<span class="sealwrap"><button class="sealbtn'+(done?" on":"")+(isDrill?" drill":"")+'" data-act="done-toggle" data-k="'+doneKey+'" aria-label="'+t("done")+'">'
       + (done? '<span class="chk">✓</span>' : '')+'</button></span></span>' : '')
     + '</div>' + bodyHTML + '</section>';
 }
@@ -775,7 +807,7 @@ function viewLive(){
         const doneAt=S.live.beatDone[b.id];
         return '<div class="beat'+(doneAt!=null?" done":"")+'"><b>'+esc(b.title)+'</b>'
           + (b.arcId? ' <span class="pill">⌒ '+esc(arcTitle(b.arcId))+'</span>' : '')
-          + ' <span class="mut">· '+(b.minutes||0)+' '+t("min")+' '+t("target")
+          + ' <span class="mut">· '+(b.minutes||0)+' '+t("min")
           + (doneAt!=null? ' · ✓ '+t("beatDone")+' '+fmtClock(doneAt) : '')+'</span>'
           + (doneAt==null? ' <button class="btn small" data-act="beat-done" data-id="'+esc(b.id)+'">✓</button>' : '')
           + '</div>';
@@ -788,7 +820,7 @@ function viewLive(){
     + '</div><p class="mut">'+t("tapTurn")+'</p><button class="btn small" data-act="spot-reset">'+t("spotReset")+'</button>';
   h+=sec("l1", t("spotlight"), sp, null);
   let st='<div class="statstrip">'+(d.party||[]).map(p=>
-    '<div class="statchip"><b>'+esc(p.name)+'</b>AC '+p.ac+' · HP '+(p.hp?p.hp.current+"/"+p.hp.max:"—")+'<span>PP '+p.pp+' · Nv '+p.level+'</span></div>').join("")+'</div>';
+    '<div class="statchip"><b>'+esc(p.name)+'</b>AC '+p.ac+' · HP '+(p.hp?p.hp.current+"/"+p.hp.max:"—")+' · <span>PP '+p.pp+' · Nv '+p.level+'</span></div>').join("")+'</div>';
   h+=sec("l2", t("stats"), st, null);
   const floating=(d.secrets||[]).filter(s2=>!s2.revealed);
   let spl=floating.length? floating.map(s2=>{
@@ -819,20 +851,23 @@ function viewVault(){
   const d=D(); let h="";
   let lg="";
   (d.ledger||[]).forEach((r,i)=>{
-    lg+='<div class="ledger-entry"><div class="le-head"><span class="le-char rt">'+esc(r.character||"")+'</span>'
-      + (r.recovered? '<span class="recseal">✓ '+t("recovered")+'</span>' : '')+'</div>'
+    lg+='<div class="ledger-entry" data-act="ledger-sheet" data-i="'+i+'"><div class="le-head"><span class="le-char rt">'+esc(r.character||"")+'</span>'
+      + '<span class="step-acts">'
+      + (r.recovered? '<span class="recseal"><span class="rs-dot">✓</span>'+t("recovered")+'</span>' : '')
+      + '<button class="btn small" data-act="ledger-sheet" data-i="'+i+'">'+t("detail")+'</button></span></div>'
       + LEDCOLS.map(c=>'<div class="le-row"><span class="le-lbl">'+esc(t(c[1]))+'</span>'
-        + '<input type="text" data-bind="ledger.'+i+'.'+c[0]+'" value="'+esc(r[c[0]]||"")+'"></div>').join("")
-      + '<label class="checkline"><input type="checkbox" data-bind-check="ledger.'+i+'.recovered"'+(r.recovered?" checked":"")+'><span>'+t("recovered")+'</span></label></div>';
+        + '<span class="le-val rt">'+esc(r[c[0]]||"—")+'</span></div>').join("")
+      + '</div>';
   });
   if((d.ledger||[]).length) lg+='<p class="mut">'+t("editInPack")+'</p>';
   else lg='<p class="mut">'+t("eLedger")+'</p>';
   h+=sec("v0", t("ledger"), lg, null);
   const w=d.watch||{};
-  let wb='<div class="ledger-entry"><div class="le-head"><span class="le-char rt">'+esc(w.title||"")+'</span></div>'
-    + '<label class="lbl">'+t("watch")+'</label><textarea class="rt" data-bind="watch.status">'+esc(w.status||"")+'</textarea>'
-    + '<div class="le-row"><span class="le-lbl">'+t("state")+'</span><input type="text" data-bind="watch.stage" value="'+esc(w.stage||"")+'"></div>'
-    + '<label class="lbl">'+t("notes")+'</label><textarea class="rt" data-bind="watch.note">'+esc(w.note||"")+'</textarea></div>';
+  let wb='<div class="ledger-entry" data-act="watch-sheet"><div class="le-head"><span class="le-char rt">'+esc(w.title||"")+'</span>'
+    + '<span class="step-acts"><button class="btn small" data-act="watch-sheet">'+t("detail")+'</button></span></div>'
+    + '<div class="le-row"><span class="le-lbl">'+t("watch")+'</span><span class="le-val rt">'+esc(w.status||"—")+'</span></div>'
+    + '<div class="le-row"><span class="le-lbl">'+t("state")+'</span><span class="le-val rt">'+esc(w.stage||"—")+'</span></div>'
+    + '<div class="le-row"><span class="le-lbl">'+t("notes")+'</span><span class="le-val rt">'+esc(w.note||"—")+'</span></div></div>';
   h+=sec("v1", t("watch"), wb, null);
   let th=(d.dmThreads||[]).map((x,i)=>
     '<div class="card"><textarea data-bind="dmThreads.'+i+'.text">'+esc(x.text||"")+'</textarea>'
@@ -886,6 +921,8 @@ document.addEventListener("click", e=>{
   else if(act==="cast-sheet"){ openSheet("cast", +el.dataset.i, el); }
   else if(act==="rule-sheet"){ openSheet("rule", +el.dataset.i, el); }
   else if(act==="arc-sheet"){ openSheet("arc", +el.dataset.i, el); }
+  else if(act==="ledger-sheet"){ openSheet("ledger", +el.dataset.i, el); }
+  else if(act==="watch-sheet"){ openSheet("watch", 0, el); }
   else if(act==="sheet-close"){ closeSheet(); }
   else if(act==="done-toggle"){ const k=el.dataset.k;
     const was=STEP7.slice(0,6).every(s2=>S.done[s2[0]]);

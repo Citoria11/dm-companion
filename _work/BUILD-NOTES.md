@@ -270,3 +270,54 @@ unchanged round-trip checks. Shell 2 → 3.
   real-phone readability pass. Shell 3 exists to be read on Victor's phone;
   until he reads a full prep in both schemes, readability is a claim, not a
   result.
+
+## Phase 3.1 — fingerprint fixes (2026-12-30, corrective; shell stays v3)
+
+K's real-browser fingerprint of v3 confirmed the pass and caught four defects;
+this corrective fixes exactly those, nothing else.
+
+**The ledger reads; the sheet edits (headline fix)**
+- Cofre's ledger entries no longer render their values as single-line inputs —
+  on the phone the long values were clipped at the card edge ("Desventaja en
+  Carisma (…"), unreadable without focusing the field. Display mode is now
+  reading: every field renders as wrapped serif text (`.le-val`, pre-wrap,
+  break-word) so the full value is always on the page. Tapping an entry (or
+  its Ficha button) opens its edit SHEET with the seven fields as proper
+  inputs and the Recuperado checkbox as the sheet's control. The watch card
+  takes the same split: status/stage/note display as wrapped text, editing in
+  its own sheet. Closing a ledger/watch sheet repaints the vault behind it, so
+  what you edited is what you read.
+- The recovered mark is now an actual wax seal: a crimson disc (rotated −8°,
+  double-ring inset) with a ✓, beside the small-caps "Recuperado" — in display
+  mode, the moment the entry is marked. (In v3 the seal existed but only
+  appeared after an unrelated re-render; the fingerprint ticked the box and
+  saw only a red checkbox.)
+
+**En vivo nits**
+- Party stat line: the missing separator is fixed — "AC 14 · HP 21/21 · PP 14
+  · Nv 3" (PP was glued to the HP fraction).
+- Beat meta: the rail's "· 60 min meta" tail is gone (it wrapped mid-phrase);
+  the meta is now just "· 60 min".
+- The party strip scroll-snaps (`x proximity`, chips snap to start) and wears
+  a 30px mask fade on its overflowing right edge, so the cut card reads as a
+  scroll affordance, not a rendering accident.
+
+**Paso cero optics**
+- Paso cero's knot and Listo seal now carry a `drill` class: dashed violet
+  ring instead of the solid crimson of the seven counted steps (violet is the
+  shell's book/table-state hue; the drill is apparatus, not a step). The spine
+  still counts only the 7 — the counting logic is untouched; it just no longer
+  looks like a bug.
+
+**Verification**
+- Smoke harness: 127 checks, 0 failures — run twice, identical. Section 2's
+  editable-cells check moved with the surface (wrapped `.le-val` values, zero
+  inputs in the display); new section 17 pins each fix: a 200-char ledger
+  value rendering in full, the sheet carrying all 7 inputs + the recovered
+  checkbox, the seal's presence/absence by state, the watch sheet, the
+  HP · PP separator string, the absent "min meta", the strip's mask/snap CSS,
+  the drill classes, and the untouched "0 de 7" count.
+- Spoiler grep over the whole repo tree (pack proper names): **zero hits**.
+- index.html is 66,344 B against the 120,000 B pin.
+- NOT proven here: the fixes on the real phone — they join owed-check #0 in
+  STATE.md, narrowed accordingly.

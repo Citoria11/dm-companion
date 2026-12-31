@@ -41,7 +41,8 @@ ok(w.document.querySelectorAll("select[data-bind^='sourcebook.elements.']").leng
 w.DMC.state.tab = "vault"; w.DMC._render();
 ok(w.document.querySelectorAll("main table").length === 0, "vault renders no <table> (ledger entries, not a grid)");
 ok(w.document.querySelectorAll(".ledger-entry").length >= PACK.ledger.length, "ledger renders one entry per lost thing");
-ok(w.document.querySelectorAll(".ledger-entry input").length >= PACK.ledger.length * 7, "ledger entries render editable cells");
+ok(w.document.querySelectorAll(".ledger-entry .le-val").length >= PACK.ledger.length * 7, "ledger entries render every field as wrapped reading text");
+ok(w.document.querySelectorAll(".ledger-entry input").length === 0, "ledger display carries no single-line inputs to clip values");
 w.DMC.state.tab = "sessions"; w.DMC._render();
 ok(w.document.getElementById("main").textContent.includes("8.5"), "diagnosis panel shows the 8.5");
 w.close();
@@ -284,6 +285,66 @@ ok(w.document.querySelector('[data-step="recap"] .knot').classList.contains("don
 ok(w.document.querySelector('[data-step="forecast"] .knot').classList.contains("next"),
   "the next knot advances to the following step");
 ok(w.document.querySelectorAll(".knot.next").length === 1, "still exactly one next knot");
+w.close();
+
+/* 17 — Phase 3.1 fingerprint fixes: ledger reading/sheet split, wax seal,
+   live stat line + strip, paso cero optics */
+w = boot();
+const longPack = JSON.parse(JSON.stringify(PACK2));
+const LONG = "Una desventaja larguísima que jamás debe cortarse: cada palabra de esta línea tiene que leerse completa en el libro mayor, sin puntos suspensivos ni desplazamiento interno, porque el DM la escribió entera y entera debe quedarse.";
+longPack.ledger[0].handicap = LONG;
+w.DMC.importPack(longPack);
+w.DMC.state.tab = "vault"; w.DMC._render();
+const leVals = [...w.document.querySelectorAll(".ledger-entry .le-val")];
+ok(leVals.some(v => v.textContent === LONG), "long ledger value renders in full as wrapped text (no clipping)");
+ok(w.document.querySelector(".ledger-entry input") === null, "no clipped single-line input anywhere in the vault display");
+const ledBtn = w.document.querySelector("[data-act='ledger-sheet'][data-i='0']");
+ok(ledBtn !== null, "ledger entry offers its edit sheet");
+ledBtn.click();
+ok(w.document.getElementById("sheetWrap").classList.contains("open"), "ledger edit opens in the sheet");
+ok(w.document.querySelectorAll("#sheetBody input[data-bind^='ledger.0.']").length === 7,
+  "ledger sheet carries all 7 field inputs");
+ok(w.document.querySelector("#sheetBody input[data-bind-check='ledger.0.recovered']") !== null,
+  "recovered checkbox lives in the edit sheet, not the display");
+w.DMC.closeSheet();
+w.DMC.state.data.ledger[0].recovered = true; w.DMC._render();
+const sealEl = w.document.querySelector(".ledger-entry .recseal");
+ok(sealEl !== null && sealEl.querySelector(".rs-dot") !== null, "recovered entry wears the crimson wax seal");
+ok(sealEl !== null && sealEl.textContent.includes("Recuperado"), "the seal names the recovery");
+w.DMC.state.data.ledger[0].recovered = false; w.DMC._render();
+ok(w.document.querySelector(".ledger-entry .recseal") === null, "no seal while the thing is unrecovered");
+ok(w.document.querySelector("[data-act='watch-sheet']") !== null, "watch card offers its edit sheet");
+w.document.querySelector("[data-act='watch-sheet']").click();
+ok(w.document.querySelector("#sheetBody textarea[data-bind='watch.status']") !== null &&
+   w.document.querySelector("#sheetBody input[data-bind='watch.stage']") !== null,
+  "watch fields live in the sheet");
+w.DMC.closeSheet();
+w.close();
+w = boot();
+w.DMC.importPack(JSON.parse(JSON.stringify(PACK2)));
+w.DMC.state.tab = "live"; w.DMC._render();
+const chip0 = w.document.querySelector(".statchip");
+ok(chip0 !== null && /HP \d+\/\d+ · PP \d+/.test(chip0.textContent),
+  "party stat line separates HP and PP (" + (chip0 ? chip0.textContent.trim() : "none") + ")");
+ok(!w.document.querySelector(".rail").textContent.includes("min meta"),
+  "beat meta no longer carries the wrap-prone 'min meta' tail");
+ok(w.document.querySelector(".rail").textContent.includes("min"), "beat meta still shows the minutes");
+w.close();
+ok(/\.statstrip\{[^}]*mask-image/.test(html) && /\.statstrip\{[^}]*scroll-snap-type/.test(html),
+  "party strip fades its overflowing edge and scroll-snaps");
+ok(/\.statchip\{[^}]*scroll-snap-align/.test(html), "party chips snap to the strip start");
+w = boot();
+w.DMC.importPack(JSON.parse(JSON.stringify(PACK2)));
+w.DMC.state.tab = "prep"; w.DMC._render();
+ok(w.document.querySelector('[data-step="drill"] .sealbtn').classList.contains("drill"),
+  "paso cero seal is visually distinct from the seven");
+ok(w.document.querySelector('[data-step="drill"] .knot').classList.contains("drill"),
+  "paso cero knot is visually distinct from the seven");
+ok(!w.document.querySelector('[data-step="recap"] .sealbtn').classList.contains("drill") &&
+   !w.document.querySelector('[data-step="recap"] .knot').classList.contains("drill"),
+  "numbered steps keep the plain crimson seal and knot");
+ok(w.document.getElementById("main").textContent.includes("0 de 7"),
+  "spine still counts only the 7 steps (counting logic untouched)");
 w.close();
 
 console.log("SMOKE: " + pass + " pass, " + fail + " fail");
