@@ -78,3 +78,109 @@ sourcebook layer ("El Libro") as the companion's core.
 **First pack:** `~/workspace/dm-companion-pack/pack-2027-01-03.json` (outside the
 repo, by architecture). All content drafted from the sources in its `feeds`
 section and flagged draft for Victor's edit.
+
+## Phase 2 — Arcos, pack v2, UX alignment, grimoire palette (2026-12-30)
+
+Three directives landed in one phase: the Arcos layer + research integration
+(Victor), the biblioteca interaction lessons applied to prep (Victor, 22:48),
+and a new visual identity (Victor, 22:52). Shell 1 → 2.
+
+**Arcos (sixth view)**
+- One folding card per arc, all content from the pack's `arcs` section — the
+  shell stays name-free. Fields: holder, title, premise, bookAnchor, seeds
+  (text + session tag + planted checkbox — checkboxes, not forms, per the UX
+  directive), beats (dated entries), payoff, and the El Libro state vocabulary
+  (as-written / adapted / replaced / skipped / not-yet) as a select whose edits
+  write back into the pack. Add/remove arcs, seeds and beats in place.
+- Forecast beats carry an optional `arcId`; Prep and the Live rail render it as
+  a small "⌒ <arc title>" tag resolved from the pack at render time. The link
+  wired cleanly into the v1 structures, so it shipped rather than becoming a
+  seam.
+- Pack v2 (v1 file untouched): 9 arcs — the five PC Lost Thing arcs (book
+  recovery structure from the research over Victor's ledger: keeper weighting,
+  thief, the realm-entry tell, bargain/heist/weakness paths), the watch arc
+  (adapted), the disease arc (adapted, payoff [por decidir]), the frozen
+  archfey spine arc (as-written; its premise carries the PROTECT instruction —
+  the identity chain is assembled from clues, never announced), and the
+  unicorn horn arc (not-yet; location [por decidir], the research's
+  first-realm merchant-stall recommendation recorded as a suggestion in the
+  arc and in a loose end, NOT a decision). All ten appendix arc seeds are
+  distributed across the arcs, unplanted. The sourcebook section grew from 8
+  to 13 elements (the hill, the wells, the bullywug town's moving parts, the
+  regional power's cottage with its chores/bargain/hoard, the two later
+  realms' strongholds as skeleton-plus, and the endgame palace with its
+  criticism and story-tracker note), with the research's source attributions
+  and every [unverified] flag carried into the pack verbatim for Victor's
+  verification against his physical book.
+
+**UX alignment (the 22:48 directive, item by item)**
+- Prep is reviewing: every step still arrives pre-filled; the new surfaces add
+  no required typing anywhere. Arc seeds are checkboxes; states are selects.
+- Prep progress spine: slim sticky header in Preparación — "N de 7 pasos
+  listos", a progress bar, and a Continuar button that unfolds the next
+  unfinished step and scrolls to it (the biblioteca's find-me rule). Marking
+  the sixth step Listo unfolds Publicar and scrolls to it.
+- Fold law completed: the chevron is now a 40px gold-ringed—now crimson-ringed—
+  target; fold state is keyed by section id and is NOT reset by pack imports
+  (harness-proven), so a manual fold survives reloads and new packs alike.
+- One-thumb Live: a `main.live` rule raises every Live control to ≥44px and
+  the spotlight tiles to ≥72px; Live remains one tap from anywhere via the
+  persistent tab bar. On the pack's session date the app opens (once per date)
+  on the "Esta noche" card above Preparación: tonight's starred beats + one
+  big door into En vivo.
+- Honest states: import failures now land as a dismissible one-sentence notice
+  ("no es un JSON válido / no es un paquete del Compañero — nada cambió") and
+  change nothing — the two v1 `alert()`s are gone. Empty sections (beats,
+  secrets, cast, rules, loose ends, ledger, threads, book elements, arcs)
+  explain themselves in one line instead of showing a void.
+- No traps: there are still no modals anywhere; the notice dismisses with ✕.
+- v1 contradictions fixed under this heading: the 38px base button and the
+  32px small button inside Live (now ≥44px there), the 40px star (now 44px),
+  and the text-only ▾ chevron (now the ringed 40px target).
+
+**Palette — "grimoire desk" (the 22:52 directive)**
+- Tokens first, components inherit: base plum-charcoal #17121d, surfaces
+  #1e1626/#251b31/#2e2139 (aubergine side of brown), bone text #ece5d8,
+  wax-seal crimson #b03a2e with #d4695e as its text-grade lightening, muted
+  arcane violet #9a86c8 reserved for El Libro / table-state / arc-map
+  elements, ember (#eda25f + crimson-amber shadows) for the spotlight glow,
+  gold retired to low-opacity hairlines (header/nav rules only). The accent
+  class is still named `.gold` internally; it renders crimson.
+- Contrast checked numerically for every text pairing in both schemes — all
+  ≥4.5:1 after one fix: the light scheme's ember started at #b3541e (4.24:1
+  on the light panel) and was darkened to #9e4a15 (5.17:1). Crimson-hi on the
+  darkest panel is the tightest dark pairing at 4.67:1.
+- Light scheme added (v1 had none): `prefers-color-scheme: light` = the
+  grimoire page — bone parchment, plum ink, crimson seals, darker crimson-hi
+  #9c3226. Focus rings are two-tone in both schemes (bone/plum outline +
+  crimson halo). The manifest and theme-color metas wear the new base.
+- The harness now pins the palette: grimoire tokens must be present and
+  eighteen biblioteca walnut/gold hexes must stay absent from the shell.
+
+**Verification**
+- Smoke harness: 73 checks, 0 failures — run twice, identical (30 v1 checks
+  plus palette tokens, arcs render/round-trip, beat→arc tags in Prep and Live,
+  spine counting, fold persistence across imports, tonight-card date logic,
+  and the v1-pack-without-arcs honest empty state).
+- Spoiler grep over the whole repo tree: **zero hits**. One real catch during
+  the sweep: the v1 harness itself held two party first names as spotlight
+  fixtures — replaced with the pack's own party ids read dynamically, so the
+  workshop is as clean as the served tree.
+- index.html is 49,250 B against the 120,000 B pin.
+- NOT proven here (owed, STATE.md ledger items 7–10): Arcos at the phone,
+  the Esta noche card on a real session day, Continuar's landing feel, and
+  the light scheme in daylight.
+
+**Research handling notes (for the report)**
+- Nothing from the research was dropped outright. Its four [unverified] flags
+  (the wells' wisp origin, the bronze-frog statue's destruction, the third
+  realm power's storage of Lost
+  Things, the hags' palace endgame flight "in part") are carried verbatim.
+- Two softening choices: one designer quote in the research frames the first
+  realm's power in visible tension with that realm's own theme — the pack
+  carries it as an attributed designer quote, not as asserted realm doctrine.
+  And no claim attributed solely to the guide the research itself flags as
+  secondhand-sourced was promoted into the pack: pack notes cite the
+  structural summaries, the named chapter-guide author, the reference wiki,
+  community consensus, the balance-guide publisher and the designer preview
+  only.

@@ -4,9 +4,18 @@ Facts only. Every work brief starts here.
 
 ## Now
 
-- **Shell 1** (v1, 2026-12-30). The number lives ONLY in `docs/version.json`;
+- **Shell 2** (Phase 2, 2026-12-30). The number lives ONLY in `docs/version.json`;
   `SHELL_VERSION` (index.html) and the worker CACHE name (sw.js) must match it —
   the smoke harness checks the trio.
+- **Six views:** Preparación, En vivo, El Libro, **Arcos**, Cofre, Sesiones.
+- **Identity — "grimoire desk":** plum-charcoal base, bone text, wax-seal
+  crimson accent, muted arcane violet for book/table-state elements; gold
+  survives only as low-opacity hairlines. Deliberately NOT the biblioteca's
+  walnut/gold. Light scheme = the grimoire page (bone parchment, plum ink,
+  crimson seals) via `prefers-color-scheme`.
+- **Current pack: v2** (`~/workspace/dm-companion-pack/pack-2027-01-03-v2.json`)
+  — adds the `arcs` layer and the research-enriched sourcebook; the v1 pack
+  file stays untouched alongside it, and the app degrades honestly without arcs.
 - **Repo:** intended `Citoria11/dm-companion` (local: this folder). **BLOCKER
   (2026-12-30):** repo creation via the GitHub connector returned 403 — the Muse
   GitHub App lacks the repository-creation permission. The local tree is complete
@@ -48,8 +57,10 @@ Facts only. Every work brief starts here.
 
 ## The rig (_work/harness/)
 
-- `node _work/harness/smoke.js` — boot/import render of all five views, spotlight
-  glow logic, pack round-trip, publish-bundle gate, version trio, size pin.
+- `node _work/harness/smoke.js` — boot/import render of all six views, spotlight
+  glow logic, pack round-trip (incl. arc edits), publish-bundle gate, version
+  trio, size pin, grimoire token sanity (biblioteca hexes stay out), prep spine,
+  fold persistence across imports, the "Esta noche" card's date logic.
   jsdom is borrowed from the biblioteca harness's node_modules (absolute path).
 - Run it twice before any push (playbook rule).
 
@@ -69,3 +80,11 @@ Facts only. Every work brief starts here.
 5. Publish flow: export a bundle from the phone, confirm the file lands where
    Victor expects (Downloads) and re-imports into a biblioteca-side check.
 6. Install prompt / add-to-home-screen rendering with the SVG icon.
+7. (Phase 2) Arcos on the phone: arc cards fold comfortably, seed checkboxes
+   are one-thumb, the state tag reads at a glance in both schemes.
+8. (Phase 2) The "Esta noche" card on a real session day (next chance: Jan 3):
+   opens on it, starred beats correct, the door into En vivo is one tap.
+9. (Phase 2) Prep spine feel: "Continuar" lands on the right step, unfolded,
+   without losing the scroll context Victor had.
+10. (Phase 2) Light scheme on the real phone in daylight: the grimoire page
+    (bone/plum/crimson) — check the ember timer and the crimson seals outdoors.

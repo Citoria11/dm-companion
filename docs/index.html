@@ -5,109 +5,157 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Compañero del DM</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#171008">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17121d">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ece5d8">
 <style>
 :root{
-  --bg:#171008; --bg2:#20150a; --panel:#2a1c0d; --panel2:#33230f; --line:#5a431f;
-  --ink:#ecd9ac; --ink-dim:#bfae83; --gold:#c9973a; --gold-hi:#f0c869; --danger:#e08a6d;
-  --glow:#ff9d3c; --ok:#9fc46a; --radius:12px;
+  /* Grimoire desk — plum, bone, wax-seal crimson (the companion's identity;
+     deliberately NOT the biblioteca's walnut/gold). */
+  --bg:#17121d; --bg2:#1e1626; --panel:#251b31; --panel2:#2e2139; --line:#4c3a52;
+  --ink:#ece5d8; --ink-dim:#b3a696; --field:#140e1a;
+  --crimson:#b03a2e; --crimson-hi:#d4695e; --onaccent:#f7ead9;
+  --violet:#9a86c8; --violet-deep:#6f5b9e;
+  --danger:#cf6a55; --ember:#eda25f; --ok:#9fc46a; --okbg:#26331d; --okink:#d6ecc0;
+  --warnbg:#3a1a20; --warnink:#f2c1b2;
+  --goldline:rgba(201,151,58,.22); --chevbg:rgba(176,58,46,.14);
+  --hdr1:#221830; --hdr2:#17121d; --navbg:#1b1322;
+  --cardlight:#f0e6cf; --cardlight-ink:#2e1a2e; --cardlight-h:#8c2f24;
+  --focus-a:#ece5d8; --focus-b:#b03a2e;
+  --radius:12px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
   font-family:Georgia,'Times New Roman',serif;-webkit-text-size-adjust:100%}
 body{padding-bottom:86px}
-header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#241708,#1a1006);
-  border-bottom:1px solid var(--line);padding:10px 14px 8px}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--hdr1),var(--hdr2));
+  border-bottom:1px solid var(--goldline);padding:10px 14px 8px}
 header .row{display:flex;align-items:center;gap:10px}
-h1{font-size:19px;margin:0;letter-spacing:.4px;color:var(--gold-hi);font-variant:small-caps}
+h1{font-size:19px;margin:0;letter-spacing:.4px;color:var(--crimson-hi);font-variant:small-caps}
 .sub{font-size:12px;color:var(--ink-dim);margin-top:2px}
 .hbtns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 button{font-family:inherit;cursor:pointer}
 .btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;
-  padding:7px 11px;font-size:13px;min-height:38px}
-.btn:hover{border-color:var(--gold)}
-.btn.gold{background:var(--gold);color:#241703;border-color:var(--gold);font-weight:bold}
+  padding:7px 11px;font-size:13px;min-height:44px}
+.btn:hover{border-color:var(--crimson-hi)}
+.btn.gold{background:var(--crimson);color:var(--onaccent);border-color:var(--crimson);font-weight:bold}
 .btn.small{min-height:32px;padding:4px 9px;font-size:12px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#1d1207;
-  border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--navbg);
+  border-top:1px solid var(--goldline);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav.tabs button{flex:1;background:none;border:none;color:var(--ink-dim);font-size:12.5px;
   padding:9px 2px;border-radius:9px;min-height:46px}
-nav.tabs button.on{color:#241703;background:var(--gold);font-weight:bold}
+nav.tabs button.on{color:var(--onaccent);background:var(--crimson);font-weight:bold}
 main{padding:12px 12px 4px;max-width:860px;margin:0 auto}
 .sec{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   margin:0 0 12px;overflow:hidden}
 .sec>h2{margin:0;font-size:15.5px}
 .sec-head{width:100%;display:flex;align-items:center;gap:8px;background:var(--panel2);
   border:none;color:var(--ink);padding:12px 14px;text-align:left;font-size:15.5px;min-height:48px}
-.sec-head .chev{margin-left:auto;color:var(--gold);font-size:13px;transition:transform .18s}
+.sec-head .chev{margin-left:auto;color:var(--crimson-hi);font-size:15px;transition:transform .18s;
+  width:40px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--crimson);border-radius:50%;background:var(--chevbg)}
 .sec.open .sec-head .chev{transform:rotate(180deg)}
 .sec-body{display:none;padding:12px 14px 14px}
 .sec.open .sec-body{display:block}
-.sec .doneflag{font-size:11px;color:var(--ok);border:1px solid var(--ok);border-radius:20px;padding:1px 8px}
-textarea,input[type=text],select{background:#180f05;color:var(--ink);border:1px solid var(--line);
+.sec .doneflag{font-size:11px;color:var(--crimson-hi);border:1px solid var(--crimson);border-radius:20px;padding:1px 8px}
+textarea,input[type=text],select{background:var(--field);color:var(--ink);border:1px solid var(--line);
   border-radius:8px;padding:9px 10px;font-family:inherit;font-size:14.5px;width:100%}
 textarea{min-height:84px;line-height:1.45;resize:vertical}
 label.lbl{display:block;font-size:12px;color:var(--ink-dim);margin:10px 0 4px;letter-spacing:.3px}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 10px}
-.card h3{margin:0 0 6px;font-size:15px;color:var(--gold-hi)}
+.card h3{margin:0 0 6px;font-size:15px;color:var(--crimson-hi)}
 .mut{color:var(--ink-dim);font-size:12.5px}
 .small{font-size:12.5px}
-.draft{display:inline-block;font-size:10.5px;color:#241703;background:var(--gold);
+.draft{display:inline-block;font-size:10.5px;color:var(--onaccent);background:var(--crimson);
   border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px;font-weight:bold}
 .star{background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink-dim);
-  font-size:16px;width:40px;height:40px;flex:none}
-.star.on{color:#241703;background:var(--gold-hi);border-color:var(--gold-hi)}
+  font-size:17px;width:44px;height:44px;flex:none}
+.star.on{color:var(--onaccent);background:var(--crimson);border-color:var(--crimson)}
 .beatrow{display:flex;gap:9px;align-items:flex-start}
 .beatrow .grow{flex:1;min-width:0}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 9px;
   font-size:11.5px;color:var(--ink-dim);margin-right:5px}
-.pill.hot{color:#241703;background:var(--glow);border-color:var(--glow);font-weight:bold}
+.pill.hot{color:var(--onaccent);background:var(--crimson);border-color:var(--crimson);font-weight:bold}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:560px){.grid2{grid-template-columns:1fr}}
 table.ledger{width:100%;border-collapse:collapse;font-size:13px}
 table.ledger th,table.ledger td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:left;vertical-align:top}
-table.ledger th{color:var(--gold);font-size:11.5px;letter-spacing:.4px}
+table.ledger th{color:var(--crimson-hi);font-size:11.5px;letter-spacing:.4px}
 table.ledger input{padding:5px 6px;font-size:13px}
 .statstrip{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px}
 .statchip{flex:none;background:var(--bg2);border:1px solid var(--line);border-radius:10px;
   padding:8px 11px;min-width:104px;text-align:center}
-.statchip b{display:block;font-size:16px;color:var(--gold-hi)}
+.statchip b{display:block;font-size:16px;color:var(--crimson-hi)}
 .statchip span{font-size:11px;color:var(--ink-dim)}
 .spot{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
 .spot button{background:var(--bg2);border:1px solid var(--line);border-radius:12px;color:var(--ink);
   padding:13px 6px;font-size:15px;min-height:64px}
 .spot button .ago{display:block;font-size:11px;color:var(--ink-dim);margin-top:3px}
-.spot button.glow{border-color:var(--glow);color:var(--glow);box-shadow:0 0 14px 2px rgba(255,157,60,.55);
+.spot button.glow{border-color:var(--ember);color:var(--ember);
+  box-shadow:0 0 14px 2px rgba(208,84,52,.55),0 0 30px 8px rgba(255,150,60,.30);
   animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 22px 5px rgba(255,157,60,.8)}}
-.timer{font-size:34px;text-align:center;color:var(--gold-hi);font-variant-numeric:tabular-nums;margin:2px 0 8px}
+@keyframes pulse{50%{box-shadow:0 0 22px 5px rgba(208,84,52,.75),0 0 40px 12px rgba(255,150,60,.45)}}
+.timer{font-size:34px;text-align:center;color:var(--ember);font-variant-numeric:tabular-nums;margin:2px 0 8px}
 .rail{border-left:3px solid var(--line);margin-left:8px;padding-left:14px}
 .rail .beat{position:relative;padding:7px 0}
 .rail .beat::before{content:"";position:absolute;left:-21px;top:13px;width:11px;height:11px;
-  border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
+  border-radius:50%;background:var(--bg);border:2px solid var(--crimson-hi)}
 .rail .beat.done{opacity:.55}.rail .beat.done::before{background:var(--ok);border-color:var(--ok)}
-.bar{height:9px;background:#180f05;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--gold)}
+.bar{height:9px;background:var(--field);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--crimson)}
 .arc{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
-.arc .node{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13px;background:var(--bg2)}
-.arc .node.here{border-color:var(--gold-hi);color:var(--gold-hi);box-shadow:0 0 10px rgba(240,200,105,.35)}
+.arc .node{border:1px solid var(--violet-deep);border-radius:9px;padding:7px 10px;font-size:13px;background:var(--bg2);color:var(--violet)}
+.arc .node.here{border-color:var(--crimson-hi);color:var(--crimson-hi);box-shadow:0 0 10px rgba(212,105,94,.35)}
 .arc .arr{color:var(--ink-dim)}
-.stateTag{font-size:11px;border-radius:5px;padding:1px 7px;border:1px solid var(--line);color:var(--ink-dim)}
-.stateTag.adapted{color:#241703;background:var(--gold-hi);border-color:var(--gold-hi);font-weight:bold}
-.stateTag.replaced{color:#241703;background:var(--danger);border-color:var(--danger);font-weight:bold}
+.stateTag{font-size:11px;border-radius:5px;padding:1px 7px;border:1px solid var(--violet-deep);color:var(--violet)}
+.stateTag.adapted{color:#17121d;background:var(--violet);border-color:var(--violet);font-weight:bold}
+.stateTag.replaced{color:var(--onaccent);background:var(--crimson);border-color:var(--crimson);font-weight:bold}
 .stateTag.skipped{opacity:.6;text-decoration:line-through}
-.playercard{background:#f3e5c3;color:#33240d;border-radius:12px;padding:14px 16px;font-size:14.5px;line-height:1.5}
-.playercard h3{color:#6d4c0d;margin:0 0 8px}
-.warn{background:#3d1c0d;border:1px solid var(--danger);color:#f4c4ae;border-radius:10px;padding:10px 12px;font-size:13.5px}
-.okbox{background:#22300f;border:1px solid var(--ok);color:#d6ecc0;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.playercard{background:var(--cardlight);color:var(--cardlight-ink);border-radius:12px;padding:14px 16px;font-size:14.5px;line-height:1.5}
+.playercard h3{color:var(--cardlight-h);margin:0 0 8px}
+.warn{background:var(--warnbg);border:1px solid var(--danger);color:var(--warnink);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.okbox{background:var(--okbg);border:1px solid var(--ok);color:var(--okink);border-radius:10px;padding:10px 12px;font-size:13.5px}
 .checkline{display:flex;gap:9px;align-items:flex-start;padding:6px 0}
-.checkline input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--gold)}
+.checkline input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--crimson)}
 .empty{padding:26px 16px;text-align:center;color:var(--ink-dim)}
+.spine{position:sticky;top:60px;z-index:20;display:flex;align-items:center;gap:10px;
+  background:var(--panel2);border:1px solid var(--crimson);border-radius:10px;
+  padding:8px 12px;margin:0 0 12px;font-size:13.5px}
+.spine .bar{flex:1}
+.spine b{color:var(--crimson-hi);white-space:nowrap}
+.tonight{border:2px solid var(--crimson);background:linear-gradient(180deg,var(--panel2),var(--bg2));
+  border-radius:var(--radius);padding:14px;margin:0 0 12px}
+.tonight h2{margin:0 0 8px;font-size:18px;color:var(--crimson-hi);font-variant:small-caps}
+.tonight .beatline{padding:4px 0;font-size:14.5px}
+.notice{display:flex;gap:10px;align-items:flex-start;background:var(--warnbg);border:1px solid var(--danger);
+  color:var(--warnink);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 12px}
+.notice button{margin-left:auto;background:none;border:1px solid var(--danger);color:var(--warnink);
+  border-radius:8px;min-width:40px;min-height:40px;font-size:15px;flex:none}
+main.live .btn,main.live .btn.small{min-height:44px;padding:9px 13px;font-size:13.5px}
+main.live .spot button{min-height:72px}
+.seedrow{display:flex;gap:8px;align-items:flex-start;padding:5px 0}
+.seedrow input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:6px;accent-color:var(--crimson)}
+.seedrow .grow{flex:1;min-width:0}
+.seedrow .sess{width:110px;flex:none}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:20px 14px;text-align:center;color:var(--ink-dim)}
-a{color:var(--gold-hi)}
-:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+a{color:var(--crimson-hi)}
+:focus-visible{outline:2px solid var(--focus-a);outline-offset:1px;box-shadow:0 0 0 4px var(--focus-b)}
 footer{color:var(--ink-dim);font-size:11px;text-align:center;padding:8px 0 2px}
+@media (prefers-color-scheme: light){
+  :root{
+    /* The grimoire page: bone parchment, plum ink, crimson seals. */
+    --bg:#ece5d8; --bg2:#e3d9c6; --panel:#f2ecdd; --panel2:#e9dfca; --line:#b3a08a;
+    --ink:#2a1e33; --ink-dim:#6b5a6e; --field:#f7f2e6;
+    --crimson:#b03a2e; --crimson-hi:#9c3226; --onaccent:#f7ead9;
+    --violet:#6a559e; --violet-deep:#57447f;
+    --danger:#9c3226; --ember:#9e4a15; --ok:#4a6b23; --okbg:#dde8c8; --okink:#33511a;
+    --warnbg:#f3d9cf; --warnink:#7c2718;
+    --goldline:rgba(146,110,40,.35); --chevbg:rgba(176,58,46,.10);
+    --hdr1:#f2ecdd; --hdr2:#ece5d8; --navbg:#e9dfca;
+    --cardlight:#e6d7b8; --cardlight-ink:#2e1a2e; --cardlight-h:#8c2f24;
+    --focus-a:#2a1e33; --focus-b:#b03a2e;
+  }
+}
 </style>
 </head>
 <body>
@@ -131,7 +179,7 @@ footer{color:var(--ink-dim);font-size:11px;text-align:center;padding:8px 0 2px}
 <input type="file" id="craigFile" hidden>
 <script>
 "use strict";
-const SHELL_VERSION = 1;
+const SHELL_VERSION = 2;
 const LSKEY = "dmc-v1";
 const STR = {
   es:{prep:"Preparación",live:"En vivo",book:"El Libro",vault:"Cofre",sessions:"Sesiones",
@@ -164,7 +212,19 @@ const STR = {
     version:"v",publicWhat:"Campos publicables",teaser:"Adelanto de la próxima sesión",
     prediction:"Pregunta de predicción",statusLine:"Línea del tablero",sessionConfirm:"Confirmación de sesión",
     options:"Opciones",min:"min",never:"—",now:"ahora",agoMin:"min",addThread:"Añadir hilo",
-    del:"Quitar",editInPack:"Todo esto se edita aquí y se exporta con el paquete."},
+    del:"Quitar",editInPack:"Todo esto se edita aquí y se exporta con el paquete.",
+    arcs:"Arcos",tonight:"Esta noche",tonightDoor:"Ir a En vivo",spineOf:"de 7 pasos listos",
+    continueBtn:"Continuar",allSteps:"Los 7 pasos están listos",
+    eBeats:"Sin tiempos todavía: llegan dentro del paquete.",eSecrets:"Sin secretos en el paquete todavía.",
+    eCast:"Sin elenco en el paquete todavía.",eRules:"Sin cartas de reglas en el paquete todavía.",
+    eLoose:"Sin cabos sueltos: la mesa está en paz (por ahora).",eLedger:"El libro mayor llega dentro del paquete.",
+    eThreads:"Sin hilos abiertos registrados.",eElements:"El libro aún no tiene elementos en el paquete.",
+    eArcs:"Sin arcos todavía: crea el primero y el Compañero lo sigue sesión a sesión.",
+    addArc:"Añadir arco",addSeed:"Añadir semilla",addBeat:"Añadir momento",premise:"Premisa",
+    bookAnchorL:"Ancla en el libro (dónde paga)",seedsL:"Semillas",beatsL:"Momentos (lo que ya cayó)",
+    payoffL:"Desenlace buscado",holderL:"Titular",plantedIn:"sesión",newArc:"Nuevo arco",
+    impFailJson:"No se pudo importar: el archivo no es un JSON válido. Nada cambió.",
+    impFailPack:"No se pudo importar: no es un paquete del Compañero. Nada cambió.",close:"Cerrar"},
   en:{prep:"Prep",live:"Live",book:"The Book",vault:"Vault",sessions:"Sessions",
     importPack:"Import pack",exportPack:"Export",noPack:"No campaign pack yet.",
     noPackBody:"Import the session pack to fill the desk: prep, book, vault and diagnosis all travel inside it. The pack lives only on this device.",
@@ -195,7 +255,19 @@ const STR = {
     version:"v",publicWhat:"Publishable fields",teaser:"Next-session teaser",
     prediction:"Prediction question",statusLine:"Status board line",sessionConfirm:"Session confirmation",
     options:"Options",min:"min",never:"—",now:"now",agoMin:"min ago",addThread:"Add thread",
-    del:"Remove",editInPack:"Everything here is edited in place and exports with the pack."}
+    del:"Remove",editInPack:"Everything here is edited in place and exports with the pack.",
+    arcs:"Arcs",tonight:"Tonight",tonightDoor:"Go to Live",spineOf:"of 7 steps ready",
+    continueBtn:"Continue",allSteps:"All 7 steps are ready",
+    eBeats:"No beats yet: they travel inside the pack.",eSecrets:"No secrets in the pack yet.",
+    eCast:"No cast in the pack yet.",eRules:"No rules cards in the pack yet.",
+    eLoose:"No loose ends: the table is at peace (for now).",eLedger:"The ledger travels inside the pack.",
+    eThreads:"No open threads recorded.",eElements:"The book has no elements in the pack yet.",
+    eArcs:"No arcs yet: create the first one and the Companion follows it session by session.",
+    addArc:"Add arc",addSeed:"Add seed",addBeat:"Add beat",premise:"Premise",
+    bookAnchorL:"Book anchor (where it pays off)",seedsL:"Seeds",beatsL:"Beats (what has landed)",
+    payoffL:"Intended payoff",holderL:"Holder",plantedIn:"session",newArc:"New arc",
+    impFailJson:"Import failed: the file is not valid JSON. Nothing changed.",
+    impFailPack:"Import failed: that is not a Companion pack. Nothing changed.",close:"Close"}
 };
 let S = load() || {lang:"es", tab:"prep", data:null, done:{}, folds:{}, pub:{},
   live:{running:false, startedAt:0, elapsedBase:0, lastTap:{}, beatDone:{}},
@@ -225,7 +297,7 @@ function fmtClock(ms){ const s=Math.max(0,Math.floor(ms/1000)); const h=Math.flo
 function sec(id, title, bodyHTML, doneKey){
   const open = S.folds[id]!==false;
   const done = doneKey ? !!S.done[doneKey] : false;
-  return '<section class="sec'+(open?" open":"")+'"><button class="sec-head" data-act="fold" data-id="'+id+'">'
+  return '<section id="sec-'+id+'" class="sec'+(open?" open":"")+'"><button class="sec-head" data-act="fold" data-id="'+id+'">'
     + '<span>'+esc(title)+'</span>'
     + (doneKey? '<span class="doneflag">'+(done? "✓ "+t("done") : t("done"))+'</span>' : '')
     + '<span class="chev">▾</span></button>'
@@ -243,15 +315,21 @@ function renderHead(){
     ? (d.campaign.name+" · "+t("session")+" "+(d.meta.sessionDate||"")) : "";
   document.getElementById("foot").textContent = "DM Companion · "+t("version")+SHELL_VERSION
     + (d? " · "+t("packReady")+": "+(d.meta.sessionDate||"") : "");
-  const tabs=[["prep",t("prep")],["live",t("live")],["book",t("book")],["vault",t("vault")],["sessions",t("sessions")]];
+  const tabs=[["prep",t("prep")],["live",t("live")],["book",t("book")],["arcs",t("arcs")],["vault",t("vault")],["sessions",t("sessions")]];
   document.getElementById("tabs").innerHTML = tabs.map(x=>
     '<button data-act="tab" data-id="'+x[0]+'" class="'+(S.tab===x[0]?"on":"")+'">'+esc(x[1])+'</button>').join("");
+}
+function noticeHTML(){
+  if(!S.notice) return "";
+  return '<div class="notice"><span>'+esc(S.notice)+'</span>'
+    + '<button data-act="notice-x" aria-label="'+t("close")+'">✕</button></div>';
 }
 function render(){
   renderHead();
   const m=document.getElementById("main");
-  if(!D()){ m.innerHTML = emptyHTML(); return; }
-  m.innerHTML = {prep:viewPrep, live:viewLive, book:viewBook, vault:viewVault, sessions:viewSessions}[S.tab]();
+  m.className=S.tab;
+  if(!D()){ m.innerHTML = noticeHTML()+emptyHTML(); return; }
+  m.innerHTML = noticeHTML() + {prep:viewPrep, live:viewLive, book:viewBook, arcs:viewArcs, vault:viewVault, sessions:viewSessions}[S.tab]();
   if(S.tab==="live") tickLive();
 }
 function emptyHTML(){
@@ -261,8 +339,36 @@ function emptyHTML(){
 }
 /* ---------- PREP ---------- */
 function beatTitle(id){ const b=(D().forecast.beats||[]).find(x=>x.id===id); return b? b.title : id; }
+function arcTitle(id){ const a=((D()||{}).arcs||[]).find(x=>x.id===id); return a? a.title : id; }
+function todayStr(){ const dt=new Date(); const p=n=>String(n).padStart(2,"0");
+  return dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate()); }
+function isSessionToday(){ const d=D(); return !!d && !!d.meta.sessionDate && d.meta.sessionDate===todayStr(); }
+const STEP7=[["recap","p1"],["forecast","p2"],["secrets","p3"],["cast","p4"],["rules","p5"],["loose","p6"],["publish","p7"]];
+function spineHTML(){
+  const n=STEP7.filter(s2=>S.done[s2[0]]).length;
+  const pct=Math.round(n/STEP7.length*100);
+  return '<div class="spine"><b>'+n+" "+t("spineOf")+'</b>'
+    + '<span class="bar"><i style="width:'+pct+'%"></i></span>'
+    + (n<STEP7.length
+      ? '<button class="btn gold small" data-act="continue">'+t("continueBtn")+'</button>'
+      : '<span class="mut">'+t("allSteps")+'</span>')
+    + '</div>';
+}
+function tonightHTML(){
+  if(!isSessionToday()) return "";
+  const d=D(); const starred=(d.forecast.beats||[]).filter(b=>b.star);
+  const list=(starred.length? starred : (d.forecast.beats||[])).map(b=>
+    '<div class="beatline">★ <b>'+esc(b.title)+'</b> <span class="mut">· '+(b.minutes||0)+' '+t("min")+'</span></div>').join("");
+  return '<div class="tonight"><h2">'+t("tonight")+" — "+esc(d.meta.sessionLabel||d.campaign.name)+'</h2>'
+    + (list || '<p class="mut">'+t("eBeats")+'</p>')
+    + '<button class="btn gold" data-act="tab" data-id="live" style="width:100%;margin-top:10px;min-height:52px;font-size:16px">'+t("tonightDoor")+' →</button></div>';
+}
+function scrollToSec(id){
+  try{ const el=document.getElementById("sec-"+id);
+    if(el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){}
+}
 function viewPrep(){
-  const d=D(); let h="";
+  const d=D(); let h=tonightHTML()+spineHTML();
   const dg=d.diagnosis||{};
   if(dg.drill){
     h+=sec("p0", t("stepZero")+" — "+(dg.drill.title||t("drill")),
@@ -274,11 +380,12 @@ function viewPrep(){
   let fb="";
   (d.forecast.beats||[]).forEach((b,i)=>{
     fb+='<div class="card"><div class="beatrow"><button class="star'+(b.star?" on":"")+'" data-act="star" data-i="'+i+'" aria-label="'+t("likely")+'">★</button>'
-      + '<div class="grow"><h3>'+esc(b.title)+(b.fromBook? ' <span class="pill">'+t("book")+'</span>':'')+'</h3>'
+      + '<div class="grow"><h3>'+esc(b.title)+(b.fromBook? ' <span class="pill">'+t("book")+'</span>':'')+(b.arcId? ' <span class="pill">⌒ '+esc(arcTitle(b.arcId))+'</span>':'')+'</h3>'
       + '<div class="mut">'+(b.minutes||0)+' '+t("min")+' · '+t("target")+'</div>'
       + (b.star? '<label class="lbl">'+t("notes")+'</label><textarea data-bind="forecast.beats.'+i+'.notes">'+esc(b.notes||"")+'</textarea>' : '')
       + '</div></div></div>';
   });
+  if(!(d.forecast.beats||[]).length) fb='<p class="mut">'+t("eBeats")+'</p>';
   h+=sec("p2", t("step")+" 2 · "+t("forecast"), fb, "forecast");
   /* secrets */
   let sb="";
@@ -288,6 +395,7 @@ function viewPrep(){
     sb+='<div class="card"><p style="margin:0 0 6px">'+esc(s.text)+'</p>'
       + '<label class="lbl">'+t("assign")+'</label><select data-bind="secrets.'+i+'.beat">'+opts+'</select></div>';
   });
+  if(!(d.secrets||[]).length) sb='<p class="mut">'+t("eSecrets")+'</p>';
   h+=sec("p3", t("step")+" 3 · "+t("secrets"), sb, "secrets");
   /* cast */
   let cb="";
@@ -300,6 +408,7 @@ function viewPrep(){
       + (n.clipUrl? '<button class="btn small" data-act="play" data-url="'+esc(n.clipUrl)+'">▶ '+t("play")+'</button>' : '')
       + '</div>';
   });
+  if(!(d.cast||[]).length) cb='<p class="mut">'+t("eCast")+'</p>';
   h+=sec("p4", t("step")+" 4 · "+t("cast"), cb, "cast");
   /* rules */
   const starred={}; (d.forecast.beats||[]).forEach(b=>{ if(b.star) starred[b.id]=1; });
@@ -309,12 +418,14 @@ function viewPrep(){
     rb+='<div class="card"><h3>'+esc(r.title)+(sug? ' <span class="pill hot">'+t("suggested")+'</span>':'')+'</h3>'
       + '<textarea data-bind="rules.'+i+'.body">'+esc(r.body||"")+'</textarea></div>';
   });
+  if(!(d.rules||[]).length) rb='<p class="mut">'+t("eRules")+'</p>';
   h+=sec("p5", t("step")+" 5 · "+t("rules"), rb, "rules");
   /* loose ends */
   let lb="";
   (d.looseEnds||[]).forEach((l,i)=>{
     lb+='<label class="checkline"><input type="checkbox" data-bind-check="looseEnds.'+i+'.done"'+(l.done?" checked":"")+'><span>'+esc(l.text)+'</span></label>';
   });
+  if(!(d.looseEnds||[]).length) lb='<p class="mut">'+t("eLoose")+'</p>';
   h+=sec("p6", t("step")+" 6 · "+t("loose"), lb, "loose");
   h+=sec("p7", t("step")+" 7 · "+t("publish"), publishHTML(), "publish");
   return h;
@@ -393,7 +504,44 @@ function viewBook(){
       + '<div><label class="lbl">'+t("yourVersion")+'</label><input type="text" data-bind="sourcebook.elements.'+i+'.note" value="'+esc(el.note||"")+'"></div></div>'
       + ' <span class="stateTag '+(el.state||"")+'">'+esc(stateLabel(el.state||"not-yet"))+'</span></div>';
   });
+  if(!(sb.elements||[]).length) eb='<p class="mut">'+t("eElements")+'</p>';
   h+=sec("b1", t("tableState"), eb, null);
+  return h;
+}
+/* ---------- ARCOS ---------- */
+function viewArcs(){
+  const d=D(); const arcs=d.arcs||[];
+  if(!arcs.length){
+    return sec("arcs0", t("arcs"),
+      '<p class="mut">'+t("eArcs")+'</p><button class="btn gold" data-act="add-arc">'+t("addArc")+'</button>', null);
+  }
+  let h="";
+  arcs.forEach((a,i)=>{
+    const stateOpts=STATES.map(s2=>'<option value="'+s2+'"'+(a.state===s2?" selected":"")+'>'+esc(stateLabel(s2))+'</option>').join("");
+    let body='<div class="grid2"><div><label class="lbl">'+t("holderL")+'</label>'
+      + '<input type="text" data-bind="arcs.'+i+'.holder" value="'+esc(a.holder||"")+'"></div>'
+      + '<div><label class="lbl">'+t("state")+'</label><select data-bind="arcs.'+i+'.state">'+stateOpts+'</select></div></div>'
+      + ' <span class="stateTag '+(a.state||"")+'">'+esc(stateLabel(a.state||"not-yet"))+'</span>'
+      + '<label class="lbl">'+t("premise")+'</label><textarea data-bind="arcs.'+i+'.premise">'+esc(a.premise||"")+'</textarea>'
+      + '<label class="lbl">'+t("bookAnchorL")+'</label><textarea data-bind="arcs.'+i+'.bookAnchor">'+esc(a.bookAnchor||"")+'</textarea>'
+      + '<label class="lbl">'+t("seedsL")+'</label>'
+      + (a.seeds||[]).map((sd,j)=>
+          '<div class="seedrow"><input type="checkbox" data-bind-check="arcs.'+i+'.seeds.'+j+'.planted"'+(sd.planted?" checked":"")+'>'
+          + '<span class="grow"><input type="text" data-bind="arcs.'+i+'.seeds.'+j+'.text" value="'+esc(sd.text||"")+'"></span>'
+          + '<span class="sess"><input type="text" data-bind="arcs.'+i+'.seeds.'+j+'.session" value="'+esc(sd.session||"")+'" placeholder="'+t("plantedIn")+'"></span></div>'
+        ).join("")
+      + '<button class="btn small" data-act="add-seed" data-i="'+i+'">'+t("addSeed")+'</button>'
+      + '<label class="lbl">'+t("beatsL")+'</label>'
+      + (a.beats||[]).map((bt,j)=>
+          '<div class="seedrow"><span class="sess"><input type="text" data-bind="arcs.'+i+'.beats.'+j+'.when" value="'+esc(bt.when||"")+'" placeholder="2027-01-03"></span>'
+          + '<span class="grow"><input type="text" data-bind="arcs.'+i+'.beats.'+j+'.text" value="'+esc(bt.text||"")+'"></span></div>'
+        ).join("")
+      + '<button class="btn small" data-act="add-beat" data-i="'+i+'">'+t("addBeat")+'</button>'
+      + '<label class="lbl">'+t("payoffL")+'</label><textarea data-bind="arcs.'+i+'.payoff">'+esc(a.payoff||"")+'</textarea>'
+      + '<div style="margin-top:10px"><button class="btn small" data-act="del-arc" data-i="'+i+'">'+t("del")+'</button></div>';
+    h+=sec("arc-"+(a.id||i), (a.title||t("newArc"))+(a.holder? " · "+a.holder : ""), body, null);
+  });
+  h+='<div style="text-align:center;margin:4px 0 10px"><button class="btn gold" data-act="add-arc">'+t("addArc")+'</button></div>';
   return h;
 }
 /* ---------- EN VIVO ---------- */
@@ -426,6 +574,7 @@ function viewLive(){
     + liveBeats().map(b=>{
         const doneAt=S.live.beatDone[b.id];
         return '<div class="beat'+(doneAt!=null?" done":"")+'"><b>'+esc(b.title)+'</b>'
+          + (b.arcId? ' <span class="pill">⌒ '+esc(arcTitle(b.arcId))+'</span>' : '')
           + ' <span class="mut">· '+(b.minutes||0)+' '+t("min")+' '+t("target")
           + (doneAt!=null? ' · ✓ '+t("beatDone")+' '+fmtClock(doneAt) : '')+'</span>'
           + (doneAt==null? ' <button class="btn small" data-act="beat-done" data-id="'+esc(b.id)+'">✓</button>' : '')
@@ -470,8 +619,10 @@ function viewVault(){
     ["thief",t("thief")],["location",t("place")],["recoveredItem",t("recoveredItem")]];
   let rows=(d.ledger||[]).map((r,i)=>'<tr>'+cols.map(c=>'<td><input type="text" data-bind="ledger.'+i+'.'+c[0]+'" value="'+esc(r[c[0]]||"")+'"></td>').join("")
     + '<td><input type="checkbox" data-bind-check="ledger.'+i+'.recovered"'+(r.recovered?" checked":"")+'></td></tr>').join("");
-  let lg='<div style="overflow-x:auto"><table class="ledger"><tr>'+cols.map(c=>'<th>'+esc(c[1])+'</th>').join("")+'<th>'+t("recovered")+'</th></tr>'+rows+'</table></div>'
-    + '<p class="mut">'+t("editInPack")+'</p>';
+  let lg=(d.ledger||[]).length
+    ? '<div style="overflow-x:auto"><table class="ledger"><tr>'+cols.map(c=>'<th>'+esc(c[1])+'</th>').join("")+'<th>'+t("recovered")+'</th></tr>'+rows+'</table></div>'
+      + '<p class="mut">'+t("editInPack")+'</p>'
+    : '<p class="mut">'+t("eLedger")+'</p>';
   h+=sec("v0", t("ledger"), lg, null);
   const w=d.watch||{};
   let wb='<p><b>'+esc(w.title||"")+'</b></p><textarea data-bind="watch.status">'+esc(w.status||"")+'</textarea>'
@@ -481,6 +632,7 @@ function viewVault(){
   let th=(d.dmThreads||[]).map((x,i)=>
     '<div class="card"><textarea data-bind="dmThreads.'+i+'.text">'+esc(x.text||"")+'</textarea>'
     + '<div class="mut" style="margin-top:4px">'+esc(x.status||"")+'</div></div>').join("");
+  if(!(d.dmThreads||[]).length) th='<p class="mut">'+t("eThreads")+'</p>';
   h+=sec("v2", t("dmThreads"), th, null);
   return h;
 }
@@ -535,6 +687,19 @@ document.addEventListener("click", e=>{
   else if(act==="spot-reset"){ S.live.lastTap={}; S.live.anchor=now(); save(); render(); }
   else if(act==="reveal"){ D().secrets[+el.dataset.i].revealed=true; save(); render(); }
   else if(act==="craig-open"){ document.getElementById("craigFile").click(); }
+  else if(act==="notice-x"){ S.notice=null; save(); render(); }
+  else if(act==="continue"){
+    const nxt=STEP7.find(s2=>!S.done[s2[0]]);
+    if(nxt){ S.folds[nxt[1]]=true; save(); render(); scrollToSec(nxt[1]); }
+  }
+  else if(act==="add-arc"){ const d=D(); if(!d) return; d.arcs=d.arcs||[];
+    d.arcs.push({id:"arc-"+now(), holder:"", title:t("newArc"), premise:"", bookAnchor:"",
+      seeds:[], beats:[], payoff:"", state:"not-yet"}); save(); render(); }
+  else if(act==="del-arc"){ const d=D(); if(d && d.arcs) d.arcs.splice(+el.dataset.i,1); save(); render(); }
+  else if(act==="add-seed"){ const a=D().arcs[+el.dataset.i]; a.seeds=a.seeds||[];
+    a.seeds.push({text:"", session:"", planted:false}); save(); render(); }
+  else if(act==="add-beat"){ const a=D().arcs[+el.dataset.i]; a.beats=a.beats||[];
+    a.beats.push({when:"", text:""}); save(); render(); }
 });
 document.addEventListener("input", e=>{
   const b=e.target.dataset && e.target.dataset.bind;
@@ -542,16 +707,23 @@ document.addEventListener("input", e=>{
 });
 document.addEventListener("change", e=>{
   const el=e.target;
-  if(el.dataset && el.dataset.bind && D()){ setPath(D(), el.dataset.bind, el.value); save(); if(el.dataset.bind.indexOf("sourcebook")===0) render(); }
+  if(el.dataset && el.dataset.bind && D()){ setPath(D(), el.dataset.bind, el.value); save();
+    if(el.dataset.bind.indexOf("sourcebook")===0 || el.dataset.bind.indexOf("arcs")===0) render(); }
   if(el.dataset && el.dataset.bindCheck && D()){ setPath(D(), el.dataset.bindCheck, el.checked); save(); }
-  if(el.dataset && el.dataset.done){ S.done[el.dataset.done]=el.checked; save(); renderHead(); }
+  if(el.dataset && el.dataset.done){
+    const wasComplete=STEP7.slice(0,6).every(s2=>S.done[s2[0]]);
+    S.done[el.dataset.done]=el.checked;
+    const nowComplete=STEP7.slice(0,6).every(s2=>S.done[s2[0]]);
+    if(nowComplete && S.folds["p7"]===false) S.folds["p7"]=true;
+    save(); render(); if(nowComplete && !wasComplete) scrollToSec("p7"); }
   if(el.dataset && el.dataset.pub!==undefined && el.dataset.pub){ S.pub[el.dataset.pub]=el.checked; save(); render(); }
   if(el.dataset && el.dataset.pipe){ S.pipeline[el.dataset.pipe]=el.checked; save(); }
 });
 document.getElementById("packFile").addEventListener("change", e=>{
   const f=e.target.files[0]; if(!f) return;
   const rd=new FileReader();
-  rd.onload=()=>{ try{ const obj=JSON.parse(rd.result); importPack(obj); }catch(err){ alert("JSON inválido / invalid JSON"); } };
+  rd.onload=()=>{ try{ const obj=JSON.parse(rd.result); importPack(obj); }
+    catch(err){ S.notice=t("impFailJson"); save(); render(); } };
   rd.readAsText(f); e.target.value="";
 });
 document.getElementById("craigFile").addEventListener("change", e=>{
@@ -560,11 +732,17 @@ document.getElementById("craigFile").addEventListener("change", e=>{
   e.target.value="";
 });
 function importPack(obj){
-  if(!obj || !obj.meta || obj.meta.app!=="dm-companion-pack") { alert("No es un paquete del Compañero / Not a companion pack"); return false; }
-  S.data=obj; S.done={}; S.pub={}; save(); render(); return true;
+  if(!obj || !obj.meta || obj.meta.app!=="dm-companion-pack") { S.notice=t("impFailPack"); save(); render(); return false; }
+  S.data=obj; S.done={}; S.pub={}; S.notice=null; save(); render(); return true;
 }
 setInterval(()=>{ if(S.tab==="live" && D()) tickLive(); }, 1000);
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+/* On the pack's session date the desk opens on the "Esta noche" card (once per date). */
+try{
+  if(D() && isSessionToday() && S.tonightDate!==todayStr()){
+    S.tonightDate=todayStr(); S.tab="prep"; save();
+  }
+}catch(e){}
 render();
 /* test hooks */
 window.DMC={ get state(){ return S; }, importPack, buildPublishBundle,
