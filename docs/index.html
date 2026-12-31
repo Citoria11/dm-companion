@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compañero del DM</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#171008">
+<style>
+:root{
+  --bg:#171008; --bg2:#20150a; --panel:#2a1c0d; --panel2:#33230f; --line:#5a431f;
+  --ink:#ecd9ac; --ink-dim:#bfae83; --gold:#c9973a; --gold-hi:#f0c869; --danger:#e08a6d;
+  --glow:#ff9d3c; --ok:#9fc46a; --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:Georgia,'Times New Roman',serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:86px}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#241708,#1a1006);
+  border-bottom:1px solid var(--line);padding:10px 14px 8px}
+header .row{display:flex;align-items:center;gap:10px}
+h1{font-size:19px;margin:0;letter-spacing:.4px;color:var(--gold-hi);font-variant:small-caps}
+.sub{font-size:12px;color:var(--ink-dim);margin-top:2px}
+.hbtns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;
+  padding:7px 11px;font-size:13px;min-height:38px}
+.btn:hover{border-color:var(--gold)}
+.btn.gold{background:var(--gold);color:#241703;border-color:var(--gold);font-weight:bold}
+.btn.small{min-height:32px;padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#1d1207;
+  border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;background:none;border:none;color:var(--ink-dim);font-size:12.5px;
+  padding:9px 2px;border-radius:9px;min-height:46px}
+nav.tabs button.on{color:#241703;background:var(--gold);font-weight:bold}
+main{padding:12px 12px 4px;max-width:860px;margin:0 auto}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  margin:0 0 12px;overflow:hidden}
+.sec>h2{margin:0;font-size:15.5px}
+.sec-head{width:100%;display:flex;align-items:center;gap:8px;background:var(--panel2);
+  border:none;color:var(--ink);padding:12px 14px;text-align:left;font-size:15.5px;min-height:48px}
+.sec-head .chev{margin-left:auto;color:var(--gold);font-size:13px;transition:transform .18s}
+.sec.open .sec-head .chev{transform:rotate(180deg)}
+.sec-body{display:none;padding:12px 14px 14px}
+.sec.open .sec-body{display:block}
+.sec .doneflag{font-size:11px;color:var(--ok);border:1px solid var(--ok);border-radius:20px;padding:1px 8px}
+textarea,input[type=text],select{background:#180f05;color:var(--ink);border:1px solid var(--line);
+  border-radius:8px;padding:9px 10px;font-family:inherit;font-size:14.5px;width:100%}
+textarea{min-height:84px;line-height:1.45;resize:vertical}
+label.lbl{display:block;font-size:12px;color:var(--ink-dim);margin:10px 0 4px;letter-spacing:.3px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 10px}
+.card h3{margin:0 0 6px;font-size:15px;color:var(--gold-hi)}
+.mut{color:var(--ink-dim);font-size:12.5px}
+.small{font-size:12.5px}
+.draft{display:inline-block;font-size:10.5px;color:#241703;background:var(--gold);
+  border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px;font-weight:bold}
+.star{background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink-dim);
+  font-size:16px;width:40px;height:40px;flex:none}
+.star.on{color:#241703;background:var(--gold-hi);border-color:var(--gold-hi)}
+.beatrow{display:flex;gap:9px;align-items:flex-start}
+.beatrow .grow{flex:1;min-width:0}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 9px;
+  font-size:11.5px;color:var(--ink-dim);margin-right:5px}
+.pill.hot{color:#241703;background:var(--glow);border-color:var(--glow);font-weight:bold}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+table.ledger{width:100%;border-collapse:collapse;font-size:13px}
+table.ledger th,table.ledger td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:left;vertical-align:top}
+table.ledger th{color:var(--gold);font-size:11.5px;letter-spacing:.4px}
+table.ledger input{padding:5px 6px;font-size:13px}
+.statstrip{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px}
+.statchip{flex:none;background:var(--bg2);border:1px solid var(--line);border-radius:10px;
+  padding:8px 11px;min-width:104px;text-align:center}
+.statchip b{display:block;font-size:16px;color:var(--gold-hi)}
+.statchip span{font-size:11px;color:var(--ink-dim)}
+.spot{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.spot button{background:var(--bg2);border:1px solid var(--line);border-radius:12px;color:var(--ink);
+  padding:13px 6px;font-size:15px;min-height:64px}
+.spot button .ago{display:block;font-size:11px;color:var(--ink-dim);margin-top:3px}
+.spot button.glow{border-color:var(--glow);color:var(--glow);box-shadow:0 0 14px 2px rgba(255,157,60,.55);
+  animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 22px 5px rgba(255,157,60,.8)}}
+.timer{font-size:34px;text-align:center;color:var(--gold-hi);font-variant-numeric:tabular-nums;margin:2px 0 8px}
+.rail{border-left:3px solid var(--line);margin-left:8px;padding-left:14px}
+.rail .beat{position:relative;padding:7px 0}
+.rail .beat::before{content:"";position:absolute;left:-21px;top:13px;width:11px;height:11px;
+  border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
+.rail .beat.done{opacity:.55}.rail .beat.done::before{background:var(--ok);border-color:var(--ok)}
+.bar{height:9px;background:#180f05;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.arc{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+.arc .node{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13px;background:var(--bg2)}
+.arc .node.here{border-color:var(--gold-hi);color:var(--gold-hi);box-shadow:0 0 10px rgba(240,200,105,.35)}
+.arc .arr{color:var(--ink-dim)}
+.stateTag{font-size:11px;border-radius:5px;padding:1px 7px;border:1px solid var(--line);color:var(--ink-dim)}
+.stateTag.adapted{color:#241703;background:var(--gold-hi);border-color:var(--gold-hi);font-weight:bold}
+.stateTag.replaced{color:#241703;background:var(--danger);border-color:var(--danger);font-weight:bold}
+.stateTag.skipped{opacity:.6;text-decoration:line-through}
+.playercard{background:#f3e5c3;color:#33240d;border-radius:12px;padding:14px 16px;font-size:14.5px;line-height:1.5}
+.playercard h3{color:#6d4c0d;margin:0 0 8px}
+.warn{background:#3d1c0d;border:1px solid var(--danger);color:#f4c4ae;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.okbox{background:#22300f;border:1px solid var(--ok);color:#d6ecc0;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.checkline{display:flex;gap:9px;align-items:flex-start;padding:6px 0}
+.checkline input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--gold)}
+.empty{padding:26px 16px;text-align:center;color:var(--ink-dim)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:20px 14px;text-align:center;color:var(--ink-dim)}
+a{color:var(--gold-hi)}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+footer{color:var(--ink-dim);font-size:11px;text-align:center;padding:8px 0 2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div>
+      <h1 id="appTitle">Compañero del DM</h1>
+      <div class="sub" id="appSub"></div>
+    </div>
+    <div class="hbtns">
+      <button class="btn small" id="langBtn" data-act="lang">EN</button>
+      <button class="btn small" data-act="import-open" id="impBtn"></button>
+      <button class="btn small" data-act="export-pack" id="expBtn"></button>
+    </div>
+  </div>
+</header>
+<main id="main"></main>
+<footer id="foot"></footer>
+<nav class="tabs" id="tabs"></nav>
+<input type="file" id="packFile" accept=".json,application/json" hidden>
+<input type="file" id="craigFile" hidden>
+<script>
+"use strict";
+const SHELL_VERSION = 1;
+const LSKEY = "dmc-v1";
+const STR = {
+  es:{prep:"Preparación",live:"En vivo",book:"El Libro",vault:"Cofre",sessions:"Sesiones",
+    importPack:"Importar paquete",exportPack:"Exportar",noPack:"Aún no hay paquete de campaña.",
+    noPackBody:"Importa el paquete (pack) de la sesión para llenar el escritorio: preparación, libro, cofre y diagnóstico llegan dentro de él. El paquete vive solo en este aparato.",
+    importBtn:"Importar el paquete (.json)",done:"Listo",step:"Paso",stepZero:"Paso cero · El ejercicio",
+    recap:"Anteriormente… (para leer en voz alta)",forecast:"Pronóstico — los tiempos de la sesión",
+    secrets:"Secretos y pistas",cast:"Elenco de la sesión",rules:"Cartas de reglas (60 segundos)",
+    loose:"Cabos sueltos",publish:"Publicar — lo que verá la mesa",likely:"Probable",
+    notes:"Notas de preparación",assign:"Asignar a",floating:"Flotante (sin asignar)",
+    lever:"Palanca de voz",lines:"Frases insignia",play:"Escuchar",suggested:"Sugerida por un tiempo marcado",
+    markPublic:"Público",preview:"Así lo verán los jugadores",exportBundle:"Exportar paquete público",
+    nothingMarked:"Marca al menos un campo como público para exportar.",
+    spoilerBlock:"Exportación bloqueada: el texto marcado contiene un término del cofre (spoiler). Revísalo antes de publicar.",
+    bundleOk:"Paquete público listo: solo contiene los campos marcados.",
+    rail:"Guion de la noche",timerStart:"Iniciar",timerPause:"Pausar",timerReset:"Reiniciar",
+    elapsed:"Transcurrido",target:"meta",beatDone:"hecho",spotlight:"Reloj de foco (7 min)",
+    spotReset:"Reiniciar foco",tapTurn:"toca al tomar la palabra",stats:"La compañía de un vistazo",
+    secretsPlay:"Secretos en juego",revealed:"Revelado",tapReveal:"toca un secreto flotante para revelarlo",
+    ledger:"Cosas Perdidas — el libro mayor",watch:"La mirada",dmThreads:"Hilos abiertos (solo DM)",
+    char:"Personaje",lost:"Cosa perdida",handicap:"Trabas",holder:"Lo tiene",thief:"Ladrón",place:"Dónde está",
+    recoveredItem:"Objeto al recuperar",recovered:"Recuperado",bookArc:"El arco del libro",
+    youAreHere:"La compañía está aquí",tableState:"Estado en tu mesa",bookSays:"El libro dice (borrador)",
+    yourVersion:"Tu versión",state:"Estado",asWritten:"Tal cual el libro",adapted:"Adaptado",
+    replaced:"Reemplazado",skipped:"Saltado",notYet:"Aún no",
+    drop:"Grabación de la sesión (Craig .zip)",dropHint:"Suelta aquí el .zip de Craig o tócalo para elegirlo. En v1 solo se anota el archivo; el pipeline lo procesa fuera de la app.",
+    pipeline:"Pipeline post-sesión",diagnosis:"Diagnóstico — última sesión",drill:"Ejercicio actual",
+    pRec:"Grabación recibida",pTr:"Transcripción",pDi:"Diagnóstico",pNov:"Novela",pBib:"Biblioteca actualizada",
+    complete:"completo",feeds:"Fuentes del paquete",session:"Sesión",packReady:"Paquete importado",
+    version:"v",publicWhat:"Campos publicables",teaser:"Adelanto de la próxima sesión",
+    prediction:"Pregunta de predicción",statusLine:"Línea del tablero",sessionConfirm:"Confirmación de sesión",
+    options:"Opciones",min:"min",never:"—",now:"ahora",agoMin:"min",addThread:"Añadir hilo",
+    del:"Quitar",editInPack:"Todo esto se edita aquí y se exporta con el paquete."},
+  en:{prep:"Prep",live:"Live",book:"The Book",vault:"Vault",sessions:"Sessions",
+    importPack:"Import pack",exportPack:"Export",noPack:"No campaign pack yet.",
+    noPackBody:"Import the session pack to fill the desk: prep, book, vault and diagnosis all travel inside it. The pack lives only on this device.",
+    importBtn:"Import the pack (.json)",done:"Done",step:"Step",stepZero:"Step zero · The drill",
+    recap:"Previously on… (read-aloud)",forecast:"Forecast — the session's beats",
+    secrets:"Secrets & clues",cast:"Tonight's cast",rules:"Rules cards (60 seconds)",
+    loose:"Loose ends",publish:"Publish — what the table will see",likely:"Likely",
+    notes:"Prep notes",assign:"Assign to",floating:"Floating (unassigned)",
+    lever:"Voice lever",lines:"Signature lines",play:"Play",suggested:"Suggested by a starred beat",
+    markPublic:"Public",preview:"This is exactly what players will see",exportBundle:"Export public bundle",
+    nothingMarked:"Mark at least one field public to export.",
+    spoilerBlock:"Export blocked: the marked text contains a vault term (spoiler). Review it before publishing.",
+    bundleOk:"Public bundle ready: it holds only the marked fields.",
+    rail:"Tonight's run sheet",timerStart:"Start",timerPause:"Pause",timerReset:"Reset",
+    elapsed:"Elapsed",target:"target",beatDone:"done",spotlight:"Spotlight clock (7 min)",
+    spotReset:"Reset spotlight",tapTurn:"tap when they take the floor",stats:"The company at a glance",
+    secretsPlay:"Secrets in play",revealed:"Revealed",tapReveal:"tap a floating secret to reveal it",
+    ledger:"Lost Things — the ledger",watch:"The watch",dmThreads:"Open threads (DM only)",
+    char:"Character",lost:"Lost thing",handicap:"Handicap",holder:"Holder",thief:"Thief",place:"Where it is",
+    recoveredItem:"Recovered item",recovered:"Recovered",bookArc:"The book's arc",
+    youAreHere:"The company is here",tableState:"Table state",bookSays:"The book says (draft)",
+    yourVersion:"Your version",state:"State",asWritten:"As written",adapted:"Adapted",
+    replaced:"Replaced",skipped:"Skipped",notYet:"Not yet",
+    drop:"Session recording (Craig .zip)",dropHint:"Drop the Craig .zip here or tap to choose it. In v1 the file is only noted; the pipeline processes it outside the app.",
+    pipeline:"Post-session pipeline",diagnosis:"Diagnosis — latest session",drill:"Current drill",
+    pRec:"Recording in",pTr:"Transcript",pDi:"Diagnosis",pNov:"Novel",pBib:"Library updated",
+    complete:"complete",feeds:"Pack sources",session:"Session",packReady:"Pack imported",
+    version:"v",publicWhat:"Publishable fields",teaser:"Next-session teaser",
+    prediction:"Prediction question",statusLine:"Status board line",sessionConfirm:"Session confirmation",
+    options:"Options",min:"min",never:"—",now:"now",agoMin:"min ago",addThread:"Add thread",
+    del:"Remove",editInPack:"Everything here is edited in place and exports with the pack."}
+};
+let S = load() || {lang:"es", tab:"prep", data:null, done:{}, folds:{}, pub:{},
+  live:{running:false, startedAt:0, elapsedBase:0, lastTap:{}, beatDone:{}},
+  pipeline:{}, sessionFile:null};
+let nowOverride = null;
+function now(){ return nowOverride!==null ? nowOverride : Date.now(); }
+function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const r=localStorage.getItem(LSKEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+function t(k){ return (STR[S.lang]||STR.es)[k] || STR.es[k] || k; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function D(){ return S.data; }
+function getPath(o,p){ return p.split(".").reduce((a,k)=> (a==null?undefined:a[k]), o); }
+function setPath(o,p,v){ const ks=p.split("."); let a=o; for(let i=0;i<ks.length-1;i++){ a=a[ks[i]]; } a[ks[ks.length-1]]=v; }
+function download(name, text){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+  a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function fmtClock(ms){ const s=Math.max(0,Math.floor(ms/1000)); const h=Math.floor(s/3600),
+  m=Math.floor((s%3600)/60), ss=s%60; const p=n=>String(n).padStart(2,"0");
+  return (h>0? h+":"+p(m) : m)+":"+p(ss); }
+</script>
+<script>
+"use strict";
+/* ---------- shared bits ---------- */
+function sec(id, title, bodyHTML, doneKey){
+  const open = S.folds[id]!==false;
+  const done = doneKey ? !!S.done[doneKey] : false;
+  return '<section class="sec'+(open?" open":"")+'"><button class="sec-head" data-act="fold" data-id="'+id+'">'
+    + '<span>'+esc(title)+'</span>'
+    + (doneKey? '<span class="doneflag">'+(done? "✓ "+t("done") : t("done"))+'</span>' : '')
+    + '<span class="chev">▾</span></button>'
+    + '<div class="sec-body">'+bodyHTML
+    + (doneKey? '<label class="checkline"><input type="checkbox" data-done="'+doneKey+'"'+(done?" checked":"")+'><span>'+t("done")+'</span></label>' : '')
+    + '</div></section>';
+}
+function draftTag(d){ return d? '<span class="draft">DRAFT</span>' : ''; }
+function renderHead(){
+  document.getElementById("langBtn").textContent = S.lang==="es"? "EN":"ES";
+  document.getElementById("impBtn").textContent = t("importPack");
+  document.getElementById("expBtn").textContent = t("exportPack");
+  const d=D();
+  document.getElementById("appSub").textContent = d
+    ? (d.campaign.name+" · "+t("session")+" "+(d.meta.sessionDate||"")) : "";
+  document.getElementById("foot").textContent = "DM Companion · "+t("version")+SHELL_VERSION
+    + (d? " · "+t("packReady")+": "+(d.meta.sessionDate||"") : "");
+  const tabs=[["prep",t("prep")],["live",t("live")],["book",t("book")],["vault",t("vault")],["sessions",t("sessions")]];
+  document.getElementById("tabs").innerHTML = tabs.map(x=>
+    '<button data-act="tab" data-id="'+x[0]+'" class="'+(S.tab===x[0]?"on":"")+'">'+esc(x[1])+'</button>').join("");
+}
+function render(){
+  renderHead();
+  const m=document.getElementById("main");
+  if(!D()){ m.innerHTML = emptyHTML(); return; }
+  m.innerHTML = {prep:viewPrep, live:viewLive, book:viewBook, vault:viewVault, sessions:viewSessions}[S.tab]();
+  if(S.tab==="live") tickLive();
+}
+function emptyHTML(){
+  return '<div class="sec open"><div class="sec-body"><div class="empty"><p><b>'+t("noPack")+'</b></p>'
+    + '<p>'+t("noPackBody")+'</p>'
+    + '<button class="btn gold" data-act="import-open">'+t("importBtn")+'</button></div></div></div>';
+}
+/* ---------- PREP ---------- */
+function beatTitle(id){ const b=(D().forecast.beats||[]).find(x=>x.id===id); return b? b.title : id; }
+function viewPrep(){
+  const d=D(); let h="";
+  const dg=d.diagnosis||{};
+  if(dg.drill){
+    h+=sec("p0", t("stepZero")+" — "+(dg.drill.title||t("drill")),
+      '<p>'+esc(dg.drill.text||"")+'</p>', "drill");
+  }
+  h+=sec("p1", t("step")+" 1 · "+t("recap"),
+    '<textarea data-bind="recap">'+esc(d.recap||"")+'</textarea>', "recap");
+  /* forecast */
+  let fb="";
+  (d.forecast.beats||[]).forEach((b,i)=>{
+    fb+='<div class="card"><div class="beatrow"><button class="star'+(b.star?" on":"")+'" data-act="star" data-i="'+i+'" aria-label="'+t("likely")+'">★</button>'
+      + '<div class="grow"><h3>'+esc(b.title)+(b.fromBook? ' <span class="pill">'+t("book")+'</span>':'')+'</h3>'
+      + '<div class="mut">'+(b.minutes||0)+' '+t("min")+' · '+t("target")+'</div>'
+      + (b.star? '<label class="lbl">'+t("notes")+'</label><textarea data-bind="forecast.beats.'+i+'.notes">'+esc(b.notes||"")+'</textarea>' : '')
+      + '</div></div></div>';
+  });
+  h+=sec("p2", t("step")+" 2 · "+t("forecast"), fb, "forecast");
+  /* secrets */
+  let sb="";
+  (d.secrets||[]).forEach((s,i)=>{
+    const opts='<option value="">'+t("floating")+'</option>'+(d.forecast.beats||[]).map(b=>
+      '<option value="'+esc(b.id)+'"'+(s.beat===b.id?" selected":"")+'>'+esc(b.title)+'</option>').join("");
+    sb+='<div class="card"><p style="margin:0 0 6px">'+esc(s.text)+'</p>'
+      + '<label class="lbl">'+t("assign")+'</label><select data-bind="secrets.'+i+'.beat">'+opts+'</select></div>';
+  });
+  h+=sec("p3", t("step")+" 3 · "+t("secrets"), sb, "secrets");
+  /* cast */
+  let cb="";
+  (d.cast||[]).forEach((n,i)=>{
+    cb+='<div class="card"><h3>'+esc(n.name)+draftTag(n.draft)+'</h3>'
+      + (n.role? '<div class="mut">'+esc(n.role)+'</div>':'')
+      + '<label class="lbl">'+t("lever")+'</label><input type="text" data-bind="cast.'+i+'.lever" value="'+esc(n.lever||"")+'">'
+      + '<label class="lbl">'+t("lines")+'</label>'
+      + (n.lines||[]).map((ln,j)=>'<input type="text" style="margin-bottom:6px" data-bind="cast.'+i+'.lines.'+j+'" value="'+esc(ln)+'">').join("")
+      + (n.clipUrl? '<button class="btn small" data-act="play" data-url="'+esc(n.clipUrl)+'">▶ '+t("play")+'</button>' : '')
+      + '</div>';
+  });
+  h+=sec("p4", t("step")+" 4 · "+t("cast"), cb, "cast");
+  /* rules */
+  const starred={}; (d.forecast.beats||[]).forEach(b=>{ if(b.star) starred[b.id]=1; });
+  let rb="";
+  (d.rules||[]).forEach((r,i)=>{
+    const sug=(r.suggestedFor||[]).some(id=>starred[id]);
+    rb+='<div class="card"><h3>'+esc(r.title)+(sug? ' <span class="pill hot">'+t("suggested")+'</span>':'')+'</h3>'
+      + '<textarea data-bind="rules.'+i+'.body">'+esc(r.body||"")+'</textarea></div>';
+  });
+  h+=sec("p5", t("step")+" 5 · "+t("rules"), rb, "rules");
+  /* loose ends */
+  let lb="";
+  (d.looseEnds||[]).forEach((l,i)=>{
+    lb+='<label class="checkline"><input type="checkbox" data-bind-check="looseEnds.'+i+'.done"'+(l.done?" checked":"")+'><span>'+esc(l.text)+'</span></label>';
+  });
+  h+=sec("p6", t("step")+" 6 · "+t("loose"), lb, "loose");
+  h+=sec("p7", t("step")+" 7 · "+t("publish"), publishHTML(), "publish");
+  return h;
+}
+/* ---------- PUBLISH ---------- */
+const PUBKEYS=["teaser","prediction","statusLine","sessionConfirm"];
+function pubField(key){
+  const p=(D().publish||{})[key]; if(!p) return "";
+  let inner="";
+  if(key==="prediction"){
+    inner='<b>'+esc(p.question||"")+'</b>'+((p.options||[]).length? '<br><span class="small">'+t("options")+": "+p.options.map(esc).join(" · ")+'</span>' : '');
+  } else inner=esc(p.text||"");
+  return '<div class="card"><label class="checkline"><input type="checkbox" data-pub="'+key+'"'+(S.pub[key]?" checked":"")+'><span><b>'+t(key==="statusLine"?"statusLine":key)+'</b></span></label>'
+    + '<div style="margin-top:4px">'+inner+'</div></div>';
+}
+function publishPreviewHTML(){
+  const p=D().publish||{}; let items="";
+  PUBKEYS.forEach(k=>{
+    if(!S.pub[k] || !p[k]) return;
+    if(k==="prediction") items+='<p><b>'+esc(p[k].question||"")+'</b><br>'+(p[k].options||[]).map(o=>"• "+esc(o)).join("<br>")+'</p>';
+    else items+='<p>'+esc(p[k].text||"")+'</p>';
+  });
+  if(!items) return '<p class="mut">'+t("nothingMarked")+'</p>';
+  return '<div class="playercard"><h3>'+esc(D().campaign.name)+'</h3>'+items+'</div>';
+}
+function publishHTML(){
+  let h='<p class="mut">'+t("publicWhat")+' — '+t("editInPack")+'</p>';
+  PUBKEYS.forEach(k=>{ h+=pubField(k); });
+  h+='<label class="lbl">'+t("preview")+'</label>'+publishPreviewHTML()
+    + '<div id="pubMsg" style="margin:10px 0"></div>'
+    + '<button class="btn gold" data-act="export-bundle">'+t("exportBundle")+'</button>';
+  return h;
+}
+function spoilerTerms(){
+  /* The gate's terms are derived from the vault itself (the imported ledger),
+     word by word — the shell hardcodes no campaign names, ever. */
+  const terms=[];
+  (D().ledger||[]).forEach(r=>{ ["holder","thief","location","recoveredItem"].forEach(k=>{
+    (r[k]||"").toLowerCase().split(/[^a-záéíóúñü]+/i).forEach(w=>{ if(w.length>3) terms.push(w); });
+  }); });
+  return [...new Set(terms)];
+}
+function buildPublishBundle(){
+  const p=D().publish||{}; const fields={};
+  PUBKEYS.forEach(k=>{ if(S.pub[k] && p[k]) fields[k]=p[k]; });
+  if(!Object.keys(fields).length) return {error:"empty"};
+  const bundle={app:"dm-companion-publish", version:1, campaign:D().campaign.name,
+    sessionDate:D().meta.sessionDate||null, exportedAt:new Date().toISOString(), fields};
+  const hay=JSON.stringify(bundle).toLowerCase();
+  const hit=spoilerTerms().find(term=>hay.includes(term));
+  if(hit) return {error:"spoiler", term:hit};
+  return {bundle};
+}
+</script>
+<script>
+"use strict";
+/* ---------- EL LIBRO ---------- */
+const STATES=["as-written","adapted","replaced","skipped","not-yet"];
+function stateLabel(s){ return t(s==="as-written"?"asWritten":s==="not-yet"?"notYet":s); }
+function viewBook(){
+  const d=D(); const sb=d.sourcebook||{arc:[],elements:[],position:{}};
+  let h="";
+  let arc='<div class="arc">'+(sb.arc||[]).map((a,i)=>{
+    const here=sb.position && a.id===sb.position.region;
+    return (i? '<span class="arr">→</span>':'')+'<span class="node'+(here?" here":"")+'">'+esc(a.name)+draftTag(a.draft)+'</span>';
+  }).join("")+'</div>'
+  + (sb.position? '<p class="mut">'+t("youAreHere")+": <b>"+esc(sb.position.place||sb.position.region||"")+"</b></p>":"")
+  + (sb.arc||[]).map(a=>'<p class="small" style="margin:2px 0"><b>'+esc(a.name)+':</b> '+esc(a.line||"")+'</p>').join("");
+  h+=sec("b0", t("bookArc"), arc, null);
+  let eb="";
+  (sb.elements||[]).forEach((el,i)=>{
+    const opts=STATES.map(s=>'<option value="'+s+'"'+(el.state===s?" selected":"")+'>'+esc(stateLabel(s))+'</option>').join("");
+    eb+='<div class="card"><h3>'+esc(el.name)+draftTag(el.draft)+' <span class="pill">'+esc(el.type||"")+'</span> <span class="pill">'+esc(el.region||"")+'</span></h3>'
+      + '<p class="small" style="margin:4px 0"><span class="mut">'+t("bookSays")+':</span> '+esc(el.bookNote||"")+'</p>'
+      + '<div class="grid2"><div><label class="lbl">'+t("state")+'</label><select data-bind="sourcebook.elements.'+i+'.state">'+opts+'</select></div>'
+      + '<div><label class="lbl">'+t("yourVersion")+'</label><input type="text" data-bind="sourcebook.elements.'+i+'.note" value="'+esc(el.note||"")+'"></div></div>'
+      + ' <span class="stateTag '+(el.state||"")+'">'+esc(stateLabel(el.state||"not-yet"))+'</span></div>';
+  });
+  h+=sec("b1", t("tableState"), eb, null);
+  return h;
+}
+/* ---------- EN VIVO ---------- */
+function liveBeats(){
+  const beats=(D().forecast.beats||[]);
+  const starred=beats.filter(b=>b.star);
+  return starred.length? starred : beats;
+}
+function elapsedMs(){
+  const L=S.live;
+  return L.elapsedBase + (L.running && L.startedAt? now()-L.startedAt : 0);
+}
+function spotlightStatus(){
+  const start=S.live.startedAt || S.live.anchor || 0;
+  return (D().party||[]).map(p=>{
+    const last=S.live.lastTap[p.id] || start || now();
+    const mins=(now()-last)/60000;
+    return {id:p.id, name:p.name, mins, glowing: !!start && mins>7};
+  });
+}
+function viewLive(){
+  const d=D(); let h="";
+  let rail='<div class="timer" id="timer">'+fmtClock(elapsedMs())+'</div>'
+    + '<div style="text-align:center;margin-bottom:10px">'
+    + (S.live.running
+      ? '<button class="btn" data-act="timer-pause">'+t("timerPause")+'</button>'
+      : '<button class="btn gold" data-act="timer-start">'+t("timerStart")+'</button>')
+    + ' <button class="btn" data-act="timer-reset">'+t("timerReset")+'</button></div>'
+    + '<div class="rail">'
+    + liveBeats().map(b=>{
+        const doneAt=S.live.beatDone[b.id];
+        return '<div class="beat'+(doneAt!=null?" done":"")+'"><b>'+esc(b.title)+'</b>'
+          + ' <span class="mut">· '+(b.minutes||0)+' '+t("min")+' '+t("target")
+          + (doneAt!=null? ' · ✓ '+t("beatDone")+' '+fmtClock(doneAt) : '')+'</span>'
+          + (doneAt==null? ' <button class="btn small" data-act="beat-done" data-id="'+esc(b.id)+'">✓</button>' : '')
+          + '</div>';
+      }).join("")+'</div>';
+  h+=sec("l0", t("rail"), rail, null);
+  const spots=spotlightStatus();
+  let sp='<div class="spot">'+spots.map(s2=>
+    '<button data-act="spot" data-id="'+esc(s2.id)+'" class="'+(s2.glowing?"glow":"")+'">'+esc(s2.name)
+    + '<span class="ago">'+(s2.mins<1? t("now") : Math.floor(s2.mins)+" "+t("agoMin"))+'</span></button>').join("")
+    + '</div><p class="mut">'+t("tapTurn")+'</p><button class="btn small" data-act="spot-reset">'+t("spotReset")+'</button>';
+  h+=sec("l1", t("spotlight"), sp, null);
+  let st='<div class="statstrip">'+(d.party||[]).map(p=>
+    '<div class="statchip"><b>'+esc(p.name)+'</b>AC '+p.ac+' · HP '+(p.hp?p.hp.current+"/"+p.hp.max:"—")+'<span>PP '+p.pp+' · Nv '+p.level+'</span></div>').join("")+'</div>';
+  h+=sec("l2", t("stats"), st, null);
+  const floating=(d.secrets||[]).filter(s2=>!s2.revealed);
+  let spl=floating.length? floating.map(s2=>{
+      const gi=(d.secrets||[]).indexOf(s2);
+      return '<div class="card"><p style="margin:0 0 6px">'+esc(s2.text)+'</p>'
+        + '<span class="pill">'+(s2.beat? "→ "+esc(beatTitle(s2.beat)) : t("floating"))+'</span> '
+        + '<button class="btn small" data-act="reveal" data-i="'+gi+'">'+t("revealed")+'</button></div>';
+    }).join("") : '<p class="mut">✓</p>';
+  h+=sec("l3", t("secretsPlay"), '<p class="mut">'+t("tapReveal")+'</p>'+spl, null);
+  let rl=(d.rules||[]).map((r,i)=>
+    '<div class="card"><h3>'+esc(r.title)+'</h3><p class="small" style="margin:0">'+esc(r.body||"")+'</p></div>').join("");
+  h+=sec("l4", t("rules"), rl, null);
+  return h;
+}
+function tickLive(){
+  const el=document.getElementById("timer");
+  if(el) el.textContent=fmtClock(elapsedMs());
+  document.querySelectorAll("[data-act=spot]").forEach(btn=>{
+    const st=spotlightStatus().find(x=>x.id===btn.dataset.id);
+    if(st){ btn.classList.toggle("glow", st.glowing);
+      const ago=btn.querySelector(".ago"); if(ago) ago.textContent = st.mins<1? t("now") : Math.floor(st.mins)+" "+t("agoMin"); }
+  });
+}
+/* ---------- COFRE ---------- */
+function viewVault(){
+  const d=D(); let h="";
+  const cols=[["character",t("char")],["lostThing",t("lost")],["handicap",t("handicap")],["holder",t("holder")],
+    ["thief",t("thief")],["location",t("place")],["recoveredItem",t("recoveredItem")]];
+  let rows=(d.ledger||[]).map((r,i)=>'<tr>'+cols.map(c=>'<td><input type="text" data-bind="ledger.'+i+'.'+c[0]+'" value="'+esc(r[c[0]]||"")+'"></td>').join("")
+    + '<td><input type="checkbox" data-bind-check="ledger.'+i+'.recovered"'+(r.recovered?" checked":"")+'></td></tr>').join("");
+  let lg='<div style="overflow-x:auto"><table class="ledger"><tr>'+cols.map(c=>'<th>'+esc(c[1])+'</th>').join("")+'<th>'+t("recovered")+'</th></tr>'+rows+'</table></div>'
+    + '<p class="mut">'+t("editInPack")+'</p>';
+  h+=sec("v0", t("ledger"), lg, null);
+  const w=d.watch||{};
+  let wb='<p><b>'+esc(w.title||"")+'</b></p><textarea data-bind="watch.status">'+esc(w.status||"")+'</textarea>'
+    + '<label class="lbl">'+t("state")+'</label><input type="text" data-bind="watch.stage" value="'+esc(w.stage||"")+'">'
+    + '<label class="lbl">'+t("notes")+'</label><textarea data-bind="watch.note">'+esc(w.note||"")+'</textarea>';
+  h+=sec("v1", t("watch"), wb, null);
+  let th=(d.dmThreads||[]).map((x,i)=>
+    '<div class="card"><textarea data-bind="dmThreads.'+i+'.text">'+esc(x.text||"")+'</textarea>'
+    + '<div class="mut" style="margin-top:4px">'+esc(x.status||"")+'</div></div>').join("");
+  h+=sec("v2", t("dmThreads"), th, null);
+  return h;
+}
+/* ---------- SESIONES ---------- */
+const PIPE=[["recording","pRec"],["transcript","pTr"],["diagnosis","pDi"],["novel","pNov"],["biblioteca","pBib"]];
+function viewSessions(){
+  const d=D(); let h="";
+  let dz='<div class="drop" data-act="craig-open"><b>'+t("drop")+'</b><br><span class="small">'+t("dropHint")+'</span>'
+    + (S.sessionFile? '<br><br><span class="pill hot">'+esc(S.sessionFile.name)+' · '+Math.round(S.sessionFile.size/1024)+' KB</span>' : '')
+    + '</div><label class="lbl">'+t("pipeline")+'</label>'
+    + PIPE.map(p=>'<label class="checkline"><input type="checkbox" data-pipe="'+p[0]+'"'+(S.pipeline[p[0]]?" checked":"")+'><span>'+t(p[1])+'</span></label>').join("");
+  h+=sec("s0", t("sessions"), dz, null);
+  const dg=d.diagnosis||{};
+  if(dg.scores){
+    const bars=Object.keys(dg.scores).map(k=>
+      '<div style="margin:5px 0"><div style="display:flex;justify-content:space-between" class="small"><span>'+esc(k)+'</span><b>'+dg.scores[k].toFixed(1)+'</b></div>'
+      + '<div class="bar"><i style="width:'+(dg.scores[k]*10)+'%"></i></div></div>').join("");
+    let db='<p class="mut">'+esc(dg.session||"")+' · <b>'+(dg.avg||0).toFixed(1)+'</b></p>'+bars
+      + (dg.drill? '<label class="lbl">'+t("drill")+'</label><p><b>'+esc(dg.drill.title||"")+'</b><br>'+esc(dg.drill.text||"")+'</p>' : '');
+    h+=sec("s1", t("diagnosis"), db, null);
+  }
+  const f=d.feeds||{};
+  if(f.sources){
+    let fb='<p class="mut">'+esc(f.note||"")+'</p>'+f.sources.map(s2=>'<p class="small" style="margin:3px 0">• <b>'+esc(s2.what||"")+'</b> — '+esc(s2.from||"")+' <span class="mut">('+esc(s2.when||"")+')</span></p>').join("");
+    h+=sec("s2", t("feeds"), fb, null);
+  }
+  return h;
+}
+/* ---------- events ---------- */
+let audio=null;
+document.addEventListener("click", e=>{
+  const el=e.target.closest("[data-act]"); if(!el) return;
+  const act=el.dataset.act;
+  if(act==="tab"){ S.tab=el.dataset.id; save(); render(); window.scrollTo(0,0); }
+  else if(act==="fold"){ const id=el.dataset.id; S.folds[id]= S.folds[id]===false? true:false; save(); render(); }
+  else if(act==="lang"){ S.lang= S.lang==="es"? "en":"es"; save(); render(); }
+  else if(act==="import-open"){ document.getElementById("packFile").click(); }
+  else if(act==="export-pack"){ if(D()){ const out=JSON.parse(JSON.stringify(D())); out.meta.exportedAt=new Date().toISOString();
+      download("pack-"+(out.meta.sessionDate||"sesion")+".json", JSON.stringify(out,null,2)); } }
+  else if(act==="star"){ const b=D().forecast.beats[+el.dataset.i]; b.star=!b.star; save(); render(); }
+  else if(act==="play"){ if(audio) audio.pause(); audio=new Audio(el.dataset.url); audio.play(); }
+  else if(act==="export-bundle"){ const r=buildPublishBundle(); const msg=document.getElementById("pubMsg");
+    if(r.error==="empty") msg.innerHTML='<div class="warn">'+t("nothingMarked")+'</div>';
+    else if(r.error==="spoiler") msg.innerHTML='<div class="warn">'+t("spoilerBlock")+'</div>';
+    else { download("publish-"+(D().meta.sessionDate||"sesion")+".json", JSON.stringify(r.bundle,null,2));
+      msg.innerHTML='<div class="okbox">'+t("bundleOk")+'</div>'; } }
+  else if(act==="timer-start"){ S.live.running=true; S.live.startedAt=now(); if(!S.live.anchor) S.live.anchor=now(); save(); render(); }
+  else if(act==="timer-pause"){ S.live.elapsedBase=elapsedMs(); S.live.running=false; S.live.startedAt=0; save(); render(); }
+  else if(act==="timer-reset"){ S.live={running:false,startedAt:0,elapsedBase:0,lastTap:{},beatDone:{}}; save(); render(); }
+  else if(act==="beat-done"){ S.live.beatDone[el.dataset.id]=elapsedMs(); save(); render(); }
+  else if(act==="spot"){ S.live.lastTap[el.dataset.id]=now(); if(!S.live.anchor) S.live.anchor=now(); save(); tickLive(); }
+  else if(act==="spot-reset"){ S.live.lastTap={}; S.live.anchor=now(); save(); render(); }
+  else if(act==="reveal"){ D().secrets[+el.dataset.i].revealed=true; save(); render(); }
+  else if(act==="craig-open"){ document.getElementById("craigFile").click(); }
+});
+document.addEventListener("input", e=>{
+  const b=e.target.dataset && e.target.dataset.bind;
+  if(b && D()){ setPath(D(), b, e.target.value); save(); }
+});
+document.addEventListener("change", e=>{
+  const el=e.target;
+  if(el.dataset && el.dataset.bind && D()){ setPath(D(), el.dataset.bind, el.value); save(); if(el.dataset.bind.indexOf("sourcebook")===0) render(); }
+  if(el.dataset && el.dataset.bindCheck && D()){ setPath(D(), el.dataset.bindCheck, el.checked); save(); }
+  if(el.dataset && el.dataset.done){ S.done[el.dataset.done]=el.checked; save(); renderHead(); }
+  if(el.dataset && el.dataset.pub!==undefined && el.dataset.pub){ S.pub[el.dataset.pub]=el.checked; save(); render(); }
+  if(el.dataset && el.dataset.pipe){ S.pipeline[el.dataset.pipe]=el.checked; save(); }
+});
+document.getElementById("packFile").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{ const obj=JSON.parse(rd.result); importPack(obj); }catch(err){ alert("JSON inválido / invalid JSON"); } };
+  rd.readAsText(f); e.target.value="";
+});
+document.getElementById("craigFile").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f) return;
+  S.sessionFile={name:f.name, size:f.size}; S.pipeline.recording=true; save(); render();
+  e.target.value="";
+});
+function importPack(obj){
+  if(!obj || !obj.meta || obj.meta.app!=="dm-companion-pack") { alert("No es un paquete del Compañero / Not a companion pack"); return false; }
+  S.data=obj; S.done={}; S.pub={}; save(); render(); return true;
+}
+setInterval(()=>{ if(S.tab==="live" && D()) tickLive(); }, 1000);
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+render();
+/* test hooks */
+window.DMC={ get state(){ return S; }, importPack, buildPublishBundle,
+  spotlightStatus, elapsedMs, _setNow(ts){ nowOverride=ts; }, _render:render };
+</script>
+</body>
+</html>
