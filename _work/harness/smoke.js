@@ -615,5 +615,117 @@ ok(w.DMC.stageState("panorama").pending === PACK3.forecast.beats.length,
   "v3 degradation: every beat starts undecided");
 w.close();
 
+/* 22 — Phase 4.4: pack v5 calibration — a true orientation (no summary, no
+   roster line), briefs capped as briefs, an En escena line on every beat. */
+const PACK5 = JSON.parse(fs.readFileSync("/home/hatch/workspace/dm-companion-pack/pack-2027-01-03-v5.json", "utf8"));
+const sentCount = t => t.split(/(?<=[.!?])\s+/).filter(s => s.trim()).length;
+const orient5 = PACK5.prep.panorama.orientation || "";
+ok(orient5.length > 0 && orient5.length <= 200,
+  "v5 orientation is a true orientation: " + orient5.length + " chars (cap 200)");
+ok(orient5.split("\n").filter(l => l.trim()).length <= 2,
+  "v5 orientation is at most two lines");
+ok(!("npcs" in PACK5.prep.panorama),
+  "v5 panorama carries no roster line — the beats carry their own En escena");
+PACK5.forecast.beats.forEach(b => {
+  ok(typeof b.brief === "string" && b.brief.length >= 120 && b.brief.length <= 350,
+    "v5 brief within the cap (" + b.id + ": " + (b.brief || "").length + " chars, cap 350)");
+  ok(sentCount(b.brief || "") <= 3,
+    "v5 brief is at most 3 sentences (" + b.id + ")");
+  ok(Array.isArray(b.npcs) && b.npcs.length >= 1,
+    "v5 beat carries its En escena line (" + b.id + ")");
+  ok(b.inclusion === null, "v5 beat still undecided (" + b.id + ")");
+});
+["weave", "loot", "maps"].forEach(g => PACK5.prep[g].forEach(it =>
+  ok(it.decision === null, "v5 decision still null (" + g + ": " + it.id + ")")));
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK5))) === true, "pack v5 imports");
+w.DMC.state.tab = "prep"; w.DMC._render();
+const pano5 = w.document.querySelector('[data-stage="panorama"]');
+ok(!pano5.textContent.includes("el caballero preso en la torre"),
+  "the v4 roster line no longer renders above the beats");
+ok(pano5.querySelector("p.small") === null,
+  "no roster paragraph renders in Panorama");
+const orientParas = [...pano5.querySelectorAll("p.rt")].filter(el => !el.classList.contains("bc-brief"));
+ok(orientParas.length === 2 && orientParas.every(el => el.textContent.trim().length > 0),
+  "the orientation renders as exactly its two lines");
+const cards5 = [...pano5.querySelectorAll(".beatcard")];
+ok(cards5.length === PACK5.forecast.beats.length, "v5 renders one card per beat");
+cards5.forEach((card, i) => {
+  const who = card.querySelector(".bc-who");
+  ok(who !== null && who.textContent.includes("En escena"),
+    "v5 card " + (i + 1) + " carries its En escena line");
+  ok((card.querySelector(".bc-brief") || { textContent: "" }).textContent.trim().length <= 350,
+    "v5 card " + (i + 1) + " brief renders within the cap");
+});
+ok(cards5[0].querySelector(".bc-who").textContent.includes("Tlahco"),
+  "the opening beat's En escena names Tlahco — the blindfold moment is his");
+ok(cards5[5].querySelector(".bc-who").textContent.includes("La compañía"),
+  "the closing beat's En escena is the company itself");
+ok(w.DMC.stageState("panorama").pending === PACK5.forecast.beats.length,
+  "fresh v5 pack: every beat pending its decision");
+w.close();
+
+/* 23 — Phases 4.5/4.6: the Panorama NPC count and its sources, in
+   resolution order. (a) pn.npcNames — authored data (pack v5 on):
+   the chip is its length and NO roster line renders; the builder
+   guarantees the list equals v4's panorama roster name for name.
+   (b) pn.npcs — the legacy roster (v4): length + the line renders.
+   (c) The 4.5 derivation, now only a fallback for a pack with
+   neither field: each distinct cast name appearing in any beat's
+   En escena counts once. (d) No source at all → "—". Expectations
+   are derived from the pack data, never hardcoded literals. */
+ok(Array.isArray(PACK5.prep.panorama.npcNames) &&
+   JSON.stringify(PACK5.prep.panorama.npcNames) ===
+     JSON.stringify(PACK4.prep.panorama.npcs),
+  "v5 npcNames carries v4's panorama roster as data, name for name (" +
+  (PACK5.prep.panorama.npcNames || []).length + " names)");
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK5))) === true, "pack v5 imports (4.6)");
+w.DMC.state.tab = "prep"; w.DMC._render();
+const pano5b = w.document.querySelector('[data-stage="panorama"]');
+ok(pano5b.querySelector(".statchip b").textContent ===
+   String(PACK5.prep.panorama.npcNames.length),
+  "v5 NPC chip counts the authored npcNames: " +
+  pano5b.querySelector(".statchip b").textContent);
+ok(pano5b.querySelector("p.small") === null,
+  "v5 npcNames renders NO roster line — data only, the count is all that shows");
+w.close();
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK4))) === true, "pack v4 imports (4.6 regression)");
+w.DMC.state.tab = "prep"; w.DMC._render();
+const pano4b = w.document.querySelector('[data-stage="panorama"]');
+ok(pano4b.querySelector(".statchip b").textContent === String(PACK4.prep.panorama.npcs.length),
+  "v4 NPC chip keeps the roster count (" + PACK4.prep.panorama.npcs.length + ")");
+ok(pano4b.querySelector("p.small") !== null &&
+   pano4b.querySelector("p.small").textContent.includes(PACK4.prep.panorama.npcs[0].split(",")[0]),
+  "v4 roster line still renders above the beats");
+w.close();
+const castNames5 = (PACK5.cast || []).map(c => c.name).filter(Boolean);
+const counted5 = castNames5.filter(nm =>
+  PACK5.forecast.beats.some(b => (b.npcs || []).some(e =>
+    String(e).toLowerCase().includes(nm.toLowerCase()))));
+const P5DERIVE = JSON.parse(JSON.stringify(PACK5));
+delete P5DERIVE.prep.panorama.npcNames;
+w = boot();
+ok(w.DMC.importPack(P5DERIVE) === true, "v5 variant without npcNames imports (4.5 fallback)");
+w.DMC.state.tab = "prep"; w.DMC._render();
+const chipDer = w.document.querySelector('[data-stage="panorama"] .statchip b');
+ok(chipDer.textContent === String(counted5.length),
+  "no npcNames and no roster: the 4.5 derivation still answers: " + chipDer.textContent +
+  " (cast found on stage: " + counted5.join(", ") + ")");
+ok(counted5.length >= 1 && counted5.length < castNames5.length,
+  "the derivation is selective: " + counted5.length + " of " + castNames5.length +
+  " cast names appear in the beats — group entries and absent cast never count");
+w.close();
+const P5NOBEATS = JSON.parse(JSON.stringify(PACK5));
+delete P5NOBEATS.prep.panorama.npcNames;
+P5NOBEATS.forecast.beats = [];
+w = boot();
+ok(w.DMC.importPack(P5NOBEATS) === true, "sourceless v5 variant imports");
+w.DMC.state.tab = "prep"; w.DMC._render();
+ok(w.document.querySelector('[data-stage="panorama"] .statchip b').textContent === "—",
+  "no npcNames, no roster and no beats: the NPC chip falls back to —");
+w.close();
+
 console.log("SMOKE: " + pass + " pass, " + fail + " fail");
 process.exit(fail ? 1 : 0);

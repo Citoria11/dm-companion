@@ -51,8 +51,26 @@ Facts only. Every work brief starts here.
   and watch values DISPLAY as wrapped reading text and EDIT in the sheet,
   and a recovered thing wears a crimson wax-seal stamp in display mode. Arcos are thread cards: serif
   premise, stitched seed checkboxes, state as a seal, detail in the sheet.
-- **Current pack: v4** (`~/workspace/dm-companion-pack/pack-2027-01-03-v4.json`,
-  built by `build-pack-v4.py` from v3) — everything in v3, with Panorama
+- **Current pack: v5** (`~/workspace/dm-companion-pack/pack-2027-01-03-v5.json`,
+  built by `build-pack-v5.py` from v4) — everything in v4, with Panorama's
+  writing calibrated per Phase 4.4 (pack-only; no app changes): the
+  `orientation` is a true orientation (187 chars, two lines — where the
+  party is; where the night heads), the panorama roster line is REMOVED
+  (`prep.panorama.npcs` gone), every beat `brief` is
+  capped at 350 chars / 3 sentences, and b-apertura (Tlahco + la
+  compañía) and b-cierre (la compañía) gained their `npcs` lines, so
+  every beat card carries an En escena line. All decisions still null.
+  **Phase 4.6 (corrective):** the stats strip's NPC count is authored
+  data again — `prep.panorama.npcNames` carries v4's five-name roster
+  verbatim as data only (the app reads its length for the chip — 5 —
+  and never renders it as a line). Phase 4.5's derivation (matching
+  the pack's cast array against the beats' En escena; on v5's two-name
+  cast — Bavlorna Blightstraw, Tinsel — it yielded 1) was the wrong
+  source: the cast array was never the roster. The app now resolves
+  the count in order: `npcNames` → legacy `npcs` (v3/v4, line still
+  renders) → the 4.5 derivation as fallback → "—".
+- **Pack v4** (`pack-2027-01-03-v4.json`, built by `build-pack-v4.py`
+  from v3) — everything in v3, with Panorama
   rewritten per Phase 4.3: the 3-paragraph overview replaced by a 2–3 line
   `orientation`, and every beat carrying `inclusion: null` (Sin decidir),
   an authored 2–4 sentence `brief` and an authored `npcs` list — briefs
@@ -68,6 +86,12 @@ Facts only. Every work brief starts here.
   beats get briefs from their forecast notes and derived who's-in).
 - **Repo:** `Citoria11/dm-companion` (created via the browser route after the
   connector's 403; local: this folder). Pushes go through the connector.
+- **PUSHED (2026-12-31):** Phases 4.4 + 4.5 + 4.6 pushed to
+  `Citoria11/dm-companion` main ("DM Companion v4.5/4.6 — NPC count
+  restored + notes sync"): `docs/index.html`,
+  `_work/harness/smoke.js`, `_work/BUILD-NOTES.md`, `_work/STATE.md`.
+  (Pack files live outside the repo and are not part of any push;
+  pack v5 was rebuilt in place with `npcNames`.)
 - **Served tree = `docs/` only** (GitHub Pages serves /docs). Everything else
   (`_work/`) is the workshop and is never served.
 - **Live URL:** https://citoria11.github.io/dm-companion/
@@ -104,7 +128,7 @@ Facts only. Every work brief starts here.
 
 ## The rig (_work/harness/)
 
-- `node _work/harness/smoke.js` — 234 checks: boot/import render of all six
+- `node _work/harness/smoke.js` — 319 checks: boot/import render of all six
   views, spotlight glow logic, pack round-trip (incl. arc edits), publish-bundle
   gate, version trio, size pin, grimoire token sanity (biblioteca hexes stay
   out), fold persistence across imports, the "Esta noche" card's date logic,
@@ -128,7 +152,19 @@ Facts only. Every work brief starts here.
   "en un tiempo fuera" flag on an item whose beat went out (decision
   preserved), the inclusion round-trip, the cast/DRAFT separator, and
   the v3 degradation (brief = forecast notes, who's-in derived, all
-  beats undecided).
+  beats undecided); Phase 4.4: §22 — pack v5 calibration caps at the
+  data level (orientation ≤200 chars / ≤2 lines, every brief ≤350
+  chars / ≤3 sentences / ≥120, every beat's npcs non-empty, all
+  decisions null), the roster line's absence from the rendered
+  Panorama, the orientation rendering as exactly two lines, and an
+  En escena line on all six rendered cards (Tlahco on the first, la
+  compañía on the last); Phases 4.5/4.6: §23 — the NPC chip's
+  resolution order (v5 counts the authored `npcNames` = v4's roster,
+  asserted name-for-name in the fixture, with NO roster line in the
+  render; the v4 regression — roster count + rendered line; the 4.5
+  beats/cast derivation kept as the fallback for a fixture with
+  neither field, its expectation derived in-test from the pack's own
+  cast list, never a literal; and the sourceless fallback to "—").
   jsdom is borrowed from the biblioteca harness's node_modules (absolute path).
 - Run it twice before any push (playbook rule).
 
@@ -156,7 +192,15 @@ Facts only. Every work brief starts here.
    big numbers readable at a glance, each beat's brief legible as a brief
    (not a summary), the Va / No va / Sin decidir buttons thumb-sized, a
    No va beat's strike-through unmistakable, and the "en un tiempo fuera"
-   flag readable on an item whose beat went out.
+   flag readable on an item whose beat went out. Includes the 4.4
+   re-check (pack v5): the orientation reads as two short lines with no
+   summary paragraph and no roster line above the beats, every brief
+   reads as a brief at his phone's width (none running past a screen),
+   the first and last cards carry their En escena lines, and the stats
+   strip's NPC chip reads 5 on pack v5 (Phase 4.6: the authored
+   `npcNames` count — no roster line above the beats) instead of the
+   "—" the roster field's removal left behind, and instead of the 1
+   Phase 4.5's cast-matching derivation briefly produced.
 0b. **(Phase 3 + 3.1) Victor's own readability verdict + the Cofre
    re-check:** Victor reads a full prep session on the S25 in both schemes —
    serif at the default 17px and at his chosen letter step, parchment in

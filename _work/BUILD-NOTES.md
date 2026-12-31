@@ -552,3 +552,168 @@ beat title + notes.
 - NOT proven here: the beat cards on Victor's real phone — the big
   numbers, the struck-through No va, the Va/No va buttons under his
   thumb. It extends owed-check #0 in STATE.md.
+
+## Phase 4.4 — Panorama calibration, pack-only (2026-12-31; shell stays v4)
+
+K's real-browser fingerprint of the 4.3 Panorama: the structure was right
+(choosable numbered cards, per-beat briefs) but the writing was still
+uncalibrated — Victor's words: he wanted the brief of what's next in
+beats, and got TLDR vibes. No app code changes; this phase is a pack
+revision only.
+
+**The three findings and their fixes**
+
+1. **The top summary survived.** Panorama still opened with a ~4–5
+   sentence summary paragraph (the v4 `orientation`, 437 chars) plus the
+   NPC-roster line above the beats. The orientation is now a TRUE
+   orientation: 187 chars in two short lines — where the party is (al
+   pie de la Torre Torcida) and where the night heads (Downfall y la
+   cabaña de Bavlorna — que ya los vio por los ojos dormidos de Tlahco).
+   The roster line is cut entirely: `prep.panorama.npcs` is removed
+   from the pack, and the beats carry their own En escena lines.
+   Known side effect, accepted: the stats strip's NPC chip reads its
+   count from that same field, so it now shows "—" instead of 5; the
+   other three stats (maps, secrets, length) are unaffected. If Victor
+   wants the count back, it is a small app change (derive it from the
+   beats' En escena union) — not smuggled into a pack-only phase.
+2. **Briefs ran long.** The v4 briefs (357–816 chars) displayed at
+   15–25 lines; beats 3–4 exceeded a screen. Every brief is now trimmed
+   to a hard cap of 350 chars and at most 3 sentences — what happens,
+   who matters, what it plants or what to watch — keeping the sharpest
+   content of the v4 text (the tower's near-empty interior and the
+   conversation's weight; Agdon's rob-don't-murder temperature and the
+   multiattack cap; Downfall's reciprocity law and Morgort; Bavlorna's
+   widdershins weakness) and nothing invented. Final lengths: 344, 321,
+   343, 345, 338, 312 chars — all still above the 120-char floor §21
+   set for "a real brief, not a TLDR".
+3. **Two beats lacked their cast line.** Beat 1 (Apertura) and beat 6
+   (Cierre) had empty `npcs`. Apertura now reads "Tlahco Atl (la venda
+   y el destello ocular inverso son suyos) · La compañía" — the
+   blindfold moment is his — and Cierre reads "La compañía". Every beat
+   card now carries its En escena line.
+
+**Pack v5** — `pack-2027-01-03-v5.json` (73,343 B), built by
+`build-pack-v5.py` from v4: packVersion 5; orientation replaced;
+panorama `npcs` removed; six briefs replaced; `npcs` set on
+b-apertura/b-cierre only. The builder asserts the caps (orientation
+≤200 chars / ≤2 lines; every brief ≤350 chars / ≤3 sentences / ≥120
+chars; every beat's `npcs` non-empty; every decision still null) and
+verifies section-by-section that everything else is identical to v4.
+The v1–v4 pack files stay untouched alongside it.
+
+**Verification**
+
+- Smoke harness: 307 checks, 0 failures — run twice, identical (234
+  prior + new §22: the v5 caps at the data level, the roster line's
+  absence from the rendered Panorama, the orientation rendering as
+  exactly its two lines, an En escena line on all six rendered cards,
+  Tlahco named on the opening card, la compañía on the closing one,
+  every v5 decision still null).
+- Spoiler grep (word-boundary, 110 pack-derived proper-name tokens)
+  over `docs/`: zero proper-name hits — the only flags are generic
+  Spanish UI words and "Beyond" from the "D&D Beyond Maps" platform
+  name, as in Phases 4/4.2.
+- No app code changed: `docs/` untouched, version trio untouched —
+  shell stays v4.
+- NOT proven here: the calibrated Panorama on Victor's real phone —
+  the two-line orientation, briefs that read as briefs at his width,
+  En escena on the first and last cards. It extends owed-check #0 in
+  STATE.md.
+
+## Phase 4.5 — NPC count from the beats (2026-12-31, corrective; shell stays v4)
+
+Phase 4.4 removed the panorama roster line (`prep.panorama.npcs`) from
+pack v5, and the Panorama stats strip read its "NPCs en escena" count
+from that same field — so on v5 the chip showed "—". One app function
+fixes it: `panoramaNpcCount(d, pn, beats)` in `docs/index.html`.
+
+**The rule.** A pack that carries the roster field keeps it as the
+count, byte-for-byte the old behavior (v3/v4 regression pinned in the
+harness; the roster line still renders above the beats). A pack
+without the field derives the count from the beats themselves: take
+each beat's En escena list (`beatNpcs`), and count a name only when an
+entry names a member of the pack's `cast` (case-insensitive substring
+match) — each distinct cast name found across all beats counts once.
+Group entries (giant snakes, the bandits as a body, the Soggy Court),
+the company, and party references never count, because they match no
+cast name; a cast member who appears in no beat doesn't count either.
+
+**What it yields on the real packs.** Pack v5's cast is exactly two
+names — Bavlorna Blightstraw and Tinsel. Bavlorna is named in the
+cabaña beat's En escena ("Bavlorna Blightstraw — solo su sombra");
+Tinsel appears in no beat's list. **The v5 chip therefore reads 1.**
+That is the specified rule computed from the actual pack, not a
+hardcode: if a future pack's cast grows (Talavar, Jingle Jangle,
+Agdon… as cast entries with voice cards), the same code counts them
+the moment their names appear in a beat. Pack v4 keeps its roster
+count of 5. A pack with neither roster nor beats falls back to "—".
+
+**Verification**
+
+- Smoke harness: 315 checks, 0 failures — run twice, identical (307
+  prior + new §23: the v5 chip equals the count derived in-test from
+  PACK5's own cast list by the same rule — no hardcoded literal — the
+  derivation's selectivity (1 of 2 cast names on stage), the v4 roster
+  regression (chip = 5, roster line renders), and the beat-less
+  fallback to "—").
+- Spoiler grep (word-boundary, 203 pack-derived tokens — a superset of
+  the earlier lists) over `docs/`: zero proper-name hits; the only
+  flags are generic Spanish UI words and "Beyond" from the
+  "D&D Beyond Maps" platform name, as in Phases 4/4.2.
+- `docs/index.html` is 99,306 B against the 120,000 B pin; version
+  trio untouched — shell stays v4.
+- NOT proven here: the restored chip on Victor's real phone with pack
+  v5 imported — it rides along with owed-check #0 in STATE.md.
+
+## Phase 4.6 — the NPC count is authored data again (2026-12-31, corrective; shell stays v4; NOT pushed — connector approvals timing out overnight, push pending)
+
+Phase 4.5's rule was the wrong source. It derived the Panorama "NPCs
+en escena" count by matching the pack's `cast` array against the
+beats' En escena lists — but the cast array was never the roster: it
+holds only the NPCs who carry voice cards (on pack v5, Bavlorna
+Blightstraw and Tinsel), so the derivation yields 1 where the night
+plainly puts five named NPCs on stage. The v4 pack's chip read 5
+because `panorama.npcs` held a five-name roster. 4.6 supersedes 4.5's
+source choice: **the count is authored data in the pack again** —
+without restoring the rendered roster line Phase 4.4 removed.
+
+**The pack.** `build-pack-v5.py` now emits
+`prep.panorama.npcNames`: v4's five-name roster, verbatim (Sir
+Talavar, el caballero preso en la torre · Jingle Jangle (si la mesa
+sube a la Colina Telemy) · Agdon Longscarf y sus bandidos (en la
+ruta) · El rey Gullop XIX y la Corte Empapada · Bavlorna — su sombra
+sobre todo; quizá en persona solo al cierre), carried as DATA ONLY.
+The builder asserts the list equals v4's `panorama.npcs` name for
+name, that `npcs` itself stays absent, and that every decision in
+the pack remains null. Pack v5 rebuilt in place; nothing else in it
+changed.
+
+**The app.** `panoramaNpcCount` resolves in order: (a)
+`pn.npcNames` (array) → its length, and no line renders — the roster
+rendering still keys off `pn.npcs` alone; (b) `pn.npcs` (legacy
+v3/v4) → its length, roster line rendered, exactly as before; (c)
+the Phase 4.5 beats/cast derivation, kept as the fallback for a pack
+with neither field; (d) no source → 0, and the chip shows "—".
+Nothing else in the app changed.
+
+**Verification**
+
+- Smoke harness: 319 checks, 0 failures — run twice, identical (315
+  prior + §23 rewritten: v5's chip = 5 via `npcNames` with NO roster
+  line in the render, and the fixture itself asserting `npcNames`
+  deep-equals v4's roster; the v4 regression unchanged — chip 5 plus
+  the rendered line; the 4.5 derivation checks kept against a v5
+  variant with `npcNames` deleted, still yielding the cast-derived 1;
+  the "—" fallback now against a variant with neither field and no
+  beats).
+- Spoiler grep (word-boundary, 171 pack-derived proper-name tokens)
+  over `docs/`: zero proper-name hits; the only flags are generic
+  Spanish words that occur inside name strings and "Beyond" from
+  the "D&D Beyond Maps" platform name, as in Phases 4/4.2/4.5.
+- `docs/index.html` is 99,693 B against the 120,000 B pin; version
+  trio untouched — shell stays v4.
+- NOT pushed: this phase (with 4.4 and 4.5) is complete locally and
+  waiting on a working push window; STATE.md carries the pending
+  file list. NOT proven here: the chip reading 5 on Victor's real
+  phone with the rebuilt pack v5 imported — it rides along with
+  owed-check #0 in STATE.md.

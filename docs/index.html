@@ -697,6 +697,33 @@ function beatNpcs(b){
       if(probes.some(pr=>pr && hay.includes(pr)) && !names.includes(key)) names.push(key); });
   return names;
 }
+/* Phases 4.5/4.6 — the Panorama NPC count, resolved in order:
+   (a) pn.npcNames — the count as authored DATA in the pack (Phase
+   4.6): its length is the count, and the names are never rendered as
+   a line. (b) pn.npcs — the legacy roster (v3/v4 packs): its length,
+   and the roster line renders above the beats, exactly as before.
+   (c) The Phase 4.5 derivation, kept as a fallback for packs with
+   neither field: an En escena entry counts only when it names a
+   member of the pack's cast — each distinct cast name found across
+   all the beats counts once; group entries and the company itself
+   never count. (d) No source at all → 0, and the chip shows "—".
+   Phase 4.5's cast match alone was the wrong source — the cast array
+   was never the roster — which is why 4.6 supersedes it. */
+function panoramaNpcCount(d,pn,beats){
+  if(Array.isArray(pn.npcNames)) return pn.npcNames.length;
+  if(Array.isArray(pn.npcs)) return pn.npcs.length;
+  const castNames=((d&&d.cast)||[]).map(c=>c&&c.name).filter(Boolean);
+  if(!castNames.length || !beats || !beats.length) return 0;
+  const found={};
+  beats.forEach(b=>{
+    const who=beatNpcs(b).map(x=>String(x).toLowerCase());
+    castNames.forEach(nm=>{
+      const key=String(nm);
+      if(!found[key] && who.some(w=>w.includes(key.toLowerCase()))) found[key]=1;
+    });
+  });
+  return Object.keys(found).length;
+}
 function arcTitle(id){ const a=((D()||{}).arcs||[]).find(x=>x.id===id); return a? a.title : id; }
 function todayStr(){ const dt=new Date(); const p=n=>String(n).padStart(2,"0");
   return dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate()); }
@@ -834,14 +861,15 @@ function tonightHTML(){
 function panoramaHTML(){
   const d=D(); const p=ensurePrep(d); const pn=p.panorama||{};
   const beats=(d.forecast&&d.forecast.beats)||[];
-  const npcs=pn.npcs||[];
+  const roster=Array.isArray(pn.npcs)? pn.npcs : null;
+  const npcCount=panoramaNpcCount(d,pn,beats);
   let h='<p class="mut" style="margin-top:0">'+t("anchorL")+': <b>'+esc(pn.module||"")+'</b>'
     + (pn.section? '<br>'+esc(pn.section) : '') + '</p>';
-  const stats=[[npcs.length||"—", t("statNpc")], [(p.maps||[]).length||"—", t("statMaps")],
+  const stats=[[npcCount||"—", t("statNpc")], [(p.maps||[]).length||"—", t("statMaps")],
     [(d.secrets||[]).length||"—", t("statSecrets")],
     [pn.estMinutes? "≈ "+pn.estMinutes+" "+t("min") : "—", t("statLen")]];
   h+='<div class="statstrip wrap">'+stats.map(s2=>'<div class="statchip"><b>'+esc(String(s2[0]))+'</b><span>'+esc(s2[1])+'</span></div>').join("")+'</div>';
-  if(npcs.length) h+='<p class="small" style="margin:8px 0 0">'+npcs.map(esc).join(" · ")+'</p>';
+  if(roster && roster.length) h+='<p class="small" style="margin:8px 0 0">'+roster.map(esc).join(" · ")+'</p>';
   const orient=pn.orientation || pn.overview || "";
   if(orient) h+=String(orient).split(/\n\s*\n/).map(par=>'<p class="rt measure" style="margin:10px 0 0">'+esc(par)+'</p>').join("");
   h+='<label class="lbl">'+t("beatsReadonly")+'</label>';
