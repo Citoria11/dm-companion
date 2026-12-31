@@ -21,6 +21,12 @@ Facts only. Every work brief starts here.
   All stage content/decisions live in the pack's `prep` layer; a pack without
   one grows a degraded layer at import from its forecast, loose ends, secrets
   and arcs (empty Tesoro/Mapas report "empty", never fake-done).
+- **Phase 4.1 (corrective, 2026-12-30; shell stays 4):** Panorama's stats
+  strip wraps as a 2×2 grid (`.statstrip.wrap` — flex ≥40% per chip, labels
+  wrap inside their card, no sideways scroll; En vivo's party strip still
+  scrolls by design), and Tejer candidate cards name the chosen beat as text
+  beside the beat picker, updated live on change, so a truncated closed
+  select never hides the assignment.
 - **Identity — "grimoire desk":** plum-charcoal base, bone text, wax-seal
   crimson accent, muted arcane violet for book/table-state elements; gold
   survives only as low-opacity hairlines. Deliberately NOT the biblioteca's
@@ -88,7 +94,7 @@ Facts only. Every work brief starts here.
 
 ## The rig (_work/harness/)
 
-- `node _work/harness/smoke.js` — 175 checks: boot/import render of all six
+- `node _work/harness/smoke.js` — 183 checks: boot/import render of all six
   views, spotlight glow logic, pack round-trip (incl. arc edits), publish-bundle
   gate, version trio, size pin, grimoire token sanity (biblioteca hexes stay
   out), fold persistence across imports, the "Esta noche" card's date logic,
@@ -100,7 +106,9 @@ Facts only. Every work brief starts here.
   persistence (weave/loot-swap/map status/detail seals), stage completion
   counters, mapa brief composition, Detalle showing woven choices, Mesa
   summary, Live woven flags, decisions surviving a round-trip, red-thread
-  knots tracking STAGE completion.
+  knots tracking STAGE completion; Phase 4.1: the stats-strip wrap CSS pins,
+  all four panorama stats rendering in the wrapping strip, and the Tejer
+  picker's named beat + its live update on change.
   jsdom is borrowed from the biblioteca harness's node_modules (absolute path).
 - Run it twice before any push (playbook rule).
 
@@ -120,7 +128,9 @@ Facts only. Every work brief starts here.
    as HIS session once the choices land inside the beats, and does the rail
    tell him where he is without thinking? His verdict on the FLOW is the
    gate for everything the companion does next — nothing about the journey
-   is proven until he walks it.
+   is proven until he walks it. Includes the 4.1 re-check: Panorama's four
+   stats in a 2×2 grid at his phone's width with no sideways scroll, and a
+   Tejer card's chosen beat readable as text beside its picker.
 0b. **(Phase 3 + 3.1) Victor's own readability verdict + the Cofre
    re-check:** Victor reads a full prep session on the S25 in both schemes —
    serif at the default 17px and at his chosen letter step, parchment in

@@ -108,6 +108,10 @@ label.lbl{display:block;font-size:12px;color:var(--ink-dim);margin:10px 0 4px;le
   padding:8px 11px;min-width:104px;text-align:center;scroll-snap-align:start}
 .statchip b{display:block;font-size:16px;color:var(--crimson-hi)}
 .statchip span{font-size:11px;color:var(--ink-dim)}
+.statstrip.wrap{flex-wrap:wrap;overflow-x:visible;scroll-snap-type:none;
+  -webkit-mask-image:none;mask-image:none}
+.statstrip.wrap .statchip{flex:1 1 40%;min-width:0;scroll-snap-align:none}
+.statstrip.wrap .statchip span{display:block;overflow-wrap:break-word}
 .spot{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
 .spot button{background:var(--bg2);border:1px solid var(--line);border-radius:12px;color:var(--ink);
   padding:13px 6px;font-size:15px;min-height:64px}
@@ -786,7 +790,7 @@ function panoramaHTML(){
   const stats=[[npcs.length||"—", t("statNpc")], [(p.maps||[]).length||"—", t("statMaps")],
     [(d.secrets||[]).length||"—", t("statSecrets")],
     [pn.estMinutes? "≈ "+pn.estMinutes+" "+t("min") : "—", t("statLen")]];
-  h+='<div class="statstrip">'+stats.map(s2=>'<div class="statchip"><b>'+esc(String(s2[0]))+'</b><span>'+esc(s2[1])+'</span></div>').join("")+'</div>';
+  h+='<div class="statstrip wrap">'+stats.map(s2=>'<div class="statchip"><b>'+esc(String(s2[0]))+'</b><span>'+esc(s2[1])+'</span></div>').join("")+'</div>';
   if(npcs.length) h+='<p class="small" style="margin:8px 0 0">'+npcs.map(esc).join(" · ")+'</p>';
   if(pn.overview) h+=String(pn.overview).split(/\n\s*\n/).map(par=>'<p class="rt measure" style="margin:10px 0 0">'+esc(par)+'</p>').join("");
   h+='<label class="lbl">'+t("beatsReadonly")+'</label>';
@@ -815,7 +819,8 @@ function candHTML(c){
   if(!c.decision){
     const def=weaveSel[c.id] || c.suggestedBeat || (((d.forecast||{}).beats||[])[0]||{}).id || "";
     h+='<div class="decrow"><label class="lbl" style="margin:0">'+t("assignBeat")+'</label>'
-      + '<select data-weave-sel="'+esc(c.id)+'">'+beatOptions(def)+'</select></div>'
+      + '<select data-weave-sel="'+esc(c.id)+'">'+beatOptions(def)+'</select>'
+      + '<span class="small mut" data-weave-cur="'+esc(c.id)+'">→ '+esc(beatTitle(def))+'</span></div>'
       + '<div class="decrow"><button class="btn gold small" data-act="weave-in" data-id="'+esc(c.id)+'">'+t("weaveIn")+'</button>'
       + '<button class="btn small" data-act="weave-out" data-id="'+esc(c.id)+'">'+t("leaveOut")+'</button></div>';
   } else if(c.decision==="in"){
@@ -1350,7 +1355,10 @@ document.addEventListener("input", e=>{
 });
 document.addEventListener("change", e=>{
   const el=e.target;
-  if(el.dataset && el.dataset.weaveSel){ weaveSel[el.dataset.weaveSel]=el.value; return; }
+  if(el.dataset && el.dataset.weaveSel){ weaveSel[el.dataset.weaveSel]=el.value;
+    const card=el.closest(".cand"), cur=card && card.querySelector("[data-weave-cur]");
+    if(cur) cur.textContent="→ "+beatTitle(el.value);
+    return; }
   if(el.dataset && el.dataset.lootSel){ lootSel[el.dataset.lootSel]=el.value; return; }
   if(el.dataset && el.dataset.mapStatus && D()){ const p=prepOf();
     const m=(p.maps||[]).find(x=>x.id===el.dataset.mapStatus);

@@ -470,5 +470,35 @@ ok(w.DMC.state.data.prep.maps[0].status === "generado", "map status survives rou
 ok(w.DMC.state.data.forecast.beats[0].detailDone === true, "detail seal survives round-trip");
 w.close();
 
+/* 19 — Phase 4.1: panorama stats wrap (no clip, no sideways scroll at phone
+   widths) + the Tejer picker's chosen beat stays identifiable as text */
+ok(/\.statstrip\.wrap\{[^}]*flex-wrap:\s*wrap/.test(html) &&
+   /\.statstrip\.wrap\{[^}]*overflow-x:\s*visible/.test(html),
+  "the panorama stats strip wraps instead of scrolling sideways");
+ok(/\.statstrip\.wrap \.statchip\{[^}]*flex:\s*1 1 40%/.test(html),
+  "wrapped stat chips flex to at least ~40% (a 2×2 grid at phone widths)");
+ok(/\.statstrip\.wrap \.statchip span\{[^}]*overflow-wrap:\s*break-word/.test(html),
+  "wrapped stat labels wrap inside their card — full words, never clipped");
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK3))) === true, "pack v3 imports (4.1 checks)");
+w.DMC.state.tab = "prep"; w.DMC._render();
+const panoStrip = w.document.querySelector('[data-stage="panorama"] .statstrip');
+ok(panoStrip !== null && panoStrip.classList.contains("wrap"),
+  "panorama renders its stats in the wrapping strip");
+ok(panoStrip.querySelectorAll(".statchip").length === 4,
+  "all four panorama stats render in the strip (none left off-screen)");
+const wsel = w.document.querySelector("[data-weave-sel]");
+const wcur = w.document.querySelector('[data-weave-cur="' + wsel.dataset.weaveSel + '"]');
+const firstCand = PACK3.prep.weave.find(c => c.id === wsel.dataset.weaveSel);
+const beatName = id => PACK3.forecast.beats.find(b => b.id === id).title;
+ok(wcur !== null && wcur.textContent.includes(beatName(firstCand.suggestedBeat)),
+  "the tejer card names its chosen beat as text beside the picker");
+const otherBeat = PACK3.forecast.beats.find(b => b.id !== wsel.value);
+wsel.value = otherBeat.id;
+wsel.dispatchEvent(new w.Event("change", { bubbles: true }));
+ok(wcur.textContent.includes(otherBeat.title),
+  "changing the picker updates the named beat beside it");
+w.close();
+
 console.log("SMOKE: " + pass + " pass, " + fail + " fail");
 process.exit(fail ? 1 : 0);

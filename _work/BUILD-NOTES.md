@@ -432,3 +432,37 @@ unchanged; what changed is the ORGANIZATION of Preparación.
 - NOT proven here (owed, STATE.md ledger item 0 — the new TOP item):
   Victor's flow verdict on a real prep. Shell 4 is a claim about how prep
   should FEEL; only his walk through the Jan 3 journey settles it.
+
+## Phase 4.1 — stats strip wrap fix (2026-12-30, corrective; shell stays v4)
+
+K's real-browser fingerprint of v4 caught one defect: Panorama's stats strip
+was a single non-wrapping row — at a 540px viewport the third stat's label
+clipped mid-word and the fourth stat (estimated length) sat off-screen,
+reachable only by sideways scrolling.
+
+**Fix**
+- The strip gains a `.wrap` variant used ONLY by Panorama (En vivo's party
+  strip keeps its deliberate scroll + snap + edge fade): `flex-wrap: wrap`,
+  `overflow-x: visible`, snap and mask removed. Chips flex `1 1 40%` with
+  `min-width: 0` — a 2×2 grid at phone widths — and their labels become
+  block-level with `overflow-wrap: break-word`, so a label wraps inside its
+  card in full words and can never clip. No horizontal scrolling anywhere in
+  Panorama.
+- Same class of issue, in Tejer: a closed native select shortens a long beat
+  title at phone width, hiding which beat a candidate is assigned to. The
+  card now names the chosen beat as text beside the picker (`→ <beat
+  title>`), initialized from the suggested beat and updated live by the
+  picker's change handler — the assignment stays identifiable even when the
+  closed select truncates. (Tesoro's loot picker shares the pattern and was
+  left untouched per this corrective's scope; flagged for a follow-up call.)
+
+**Verification**
+- Smoke harness: 183 checks, 0 failures — run twice, identical (175 prior +
+  new §19: the wrap CSS pins, all four stats rendering inside the wrapping
+  strip, the picker's named beat and its live update on change).
+- Spoiler grep (word-boundary, pack proper names): zero hits in the served
+  tree and the harness; the sweep's only whole-tree hits are prose in this
+  file's Phase 4 chapter, pre-existing and untouched by this corrective.
+- index.html is 93,495 B against the 120,000 B pin.
+- NOT proven here: the 2×2 wrap on Victor's real phone at his width — it
+  joins owed-check #0 in STATE.md.
