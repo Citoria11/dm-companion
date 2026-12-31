@@ -268,6 +268,20 @@ footer{color:var(--ink-dim);font-size:11px;text-align:center;padding:8px 0 2px}
 .stagechip.done .ssub{color:var(--crimson-hi)}
 .cand{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 9px}
 .cand.fixed{border-style:dashed;opacity:.88}
+/* --- Phase 4.3: panorama beat cards — numbered, separated, choosable --- */
+.beatcard{display:flex;gap:12px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:10px;padding:12px;margin:0 0 10px}
+.beatcard .bc-num{font-family:var(--font-read);font-size:31px;line-height:1.05;
+  color:var(--crimson-hi);flex:none;min-width:32px;text-align:center}
+.beatcard .bc-main{flex:1;min-width:0}
+.bc-title{font-size:var(--read-size);line-height:1.35}
+.bc-meta{color:var(--ink-dim);font-size:12.5px;margin-top:3px}
+.bc-who{font-size:13.5px;margin-top:4px}
+.bc-tags{margin-top:7px}
+.bc-brief{margin:9px 0 0}
+.beatcard.out{opacity:.6}
+.beatcard.out .bc-title{text-decoration:line-through}
+.bc-dec .btn.act{background:var(--crimson);color:var(--onaccent);border-color:var(--crimson);font-weight:bold}
 .cand-title{font-size:16.5px;line-height:1.4}
 .decrow{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
 .decrow select{flex:1;min-width:150px;width:auto}
@@ -364,7 +378,9 @@ const STR = {
     schemeDark:"Oscuro",schemeLight:"Claro",detail:"Ficha",
     stgPanorama:"Panorama",stgTejer:"Tejer",stgTesoro:"Tesoro",stgMapas:"Mapas",stgDetalle:"Detalle",stgMesa:"Mesa",
     stagesWord:"etapas",panoRead:"Lo leí",anchorL:"Ancla en el libro",
-    beatsReadonly:"Los tiempos, en orden (solo lectura — el detalle se trabaja en Detalle)",
+    beatsReadonly:"Los tiempos de la noche, en orden — decide cuáles van",
+    beatGo:"Va",beatNoGo:"No va",beatUndec:"Sin decidir",outBeatFlag:"en un tiempo fuera",
+    whosIn:"En escena",
     statNpc:"PNJ en escena",statMaps:"Mapas por preparar",statSecrets:"Secretos en juego",statLen:"Duración estimada",
     weaveThreads:"Cabos sueltos de la biblioteca",weaveSecrets:"Secretos a elegir",weaveBack:"Trasfondos y arcos",
     fixedTitle:"Fijos por la historia — no se eligen",fixedTag:"Fijo",
@@ -430,7 +446,9 @@ const STR = {
     schemeDark:"Dark",schemeLight:"Light",detail:"Card",
     stgPanorama:"Overview",stgTejer:"Weave",stgTesoro:"Treasure",stgMapas:"Maps",stgDetalle:"Detail",stgMesa:"Table",
     stagesWord:"stages",panoRead:"I've read it",anchorL:"Book anchor",
-    beatsReadonly:"The beats, in order (read-only here — detail is worked in Detail)",
+    beatsReadonly:"The night's beats, in order — decide which ones go",
+    beatGo:"Goes",beatNoGo:"Doesn't go",beatUndec:"Undecided",outBeatFlag:"on a beat that's out",
+    whosIn:"On stage",
     statNpc:"NPCs on stage",statMaps:"Maps to prepare",statSecrets:"Secrets in play",statLen:"Estimated length",
     weaveThreads:"Loose threads from the library",weaveSecrets:"Secrets up for choosing",weaveBack:"Backstories & arcs",
     fixedTitle:"Fixed by the story — not choices",fixedTag:"Fixed",
@@ -505,7 +523,7 @@ function sec(id, title, bodyHTML, doneKey){
     + (doneKey? '<label class="checkline"><input type="checkbox" data-done="'+doneKey+'"'+(done?" checked":"")+'><span>'+t("done")+'</span></label>' : '')
     + '</div></section>';
 }
-function draftTag(d){ return d? '<span class="draft">DRAFT</span>' : ''; }
+function draftTag(d){ return d? ' <span class="draft">DRAFT</span>' : ''; }
 function renderHead(){
   document.getElementById("langBtn").textContent = S.lang==="es"? "EN":"ES";
   document.getElementById("impBtn").textContent = t("importPack");
@@ -570,7 +588,7 @@ function castSheetBody(i){
 }
 function ruleSheetBody(i){
   const d=D(); const r=(d.rules||[])[i]; if(!r) return "";
-  const starred={}; (d.forecast.beats||[]).forEach(b=>{ if(b.star) starred[b.id]=1; });
+  const starred={}; (d.forecast.beats||[]).forEach(b=>{ if(b.star && b.inclusion!=="out") starred[b.id]=1; });
   const sug=(r.suggestedFor||[]).some(id=>starred[id]);
   return (sug? '<p style="margin-top:0"><span class="pill hot">'+t("suggested")+'</span></p>' : '')
     + '<textarea class="rt" data-bind="rules.'+i+'.body">'+esc(r.body||"")+'</textarea>';
@@ -654,6 +672,31 @@ function closeSheet(){
 }
 /* ---------- PREP: one flowing document on a red thread ---------- */
 function beatTitle(id){ const b=(D().forecast.beats||[]).find(x=>x.id===id); return b? b.title : id; }
+/* Phase 4.3 — a beat's inclusion is Victor's first Panorama decision:
+   "in" (Va), "out" (No va) or absent/null (Sin decidir). It lives on the
+   beat itself, so it round-trips with the pack like star/detailDone do. */
+function beatIsOut(id){ const b=(D().forecast.beats||[]).find(x=>x.id===id); return !!b && b.inclusion==="out"; }
+function beatsIn(){ return (D().forecast.beats||[]).filter(b=>b.inclusion!=="out"); }
+function bookElName(id){ const el=((D().sourcebook||{}).elements||[]).find(x=>x.id===id); return el? el.name : ""; }
+/* A beat's brief: authored in the pack from Phase 4.3 on; older packs fall
+   back to the forecast notes — the brief is the beats, never a summary. */
+function beatBrief(b){ return (b && (b.brief || b.notes)) || ""; }
+/* Who is in a beat: authored per beat in the pack; older packs derive it
+   from the cast list + the panorama roster, matched against title + notes. */
+function beatNpcs(b){
+  if(!b) return [];
+  if(Array.isArray(b.npcs)) return b.npcs;
+  const d=D(); const hay=((b.title||"")+" "+(b.notes||"")).toLowerCase();
+  const names=[];
+  ((d.cast||[]).map(c=>c.name)).concat(((ensurePrep(d).panorama||{}).npcs||[]))
+    .forEach(n=>{ const key=String(n).split(/[,(]/)[0].trim(); if(!key) return;
+      const words=key.split(/\s+/);
+      const probes=[words.slice(0,2).join(" ").toLowerCase()];
+      words.forEach(wd=>{ const clean=wd.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,"");
+        if(clean.length>=4 && /^[A-ZÁÉÍÓÚÑ]/.test(wd)) probes.push(clean.toLowerCase()); });
+      if(probes.some(pr=>pr && hay.includes(pr)) && !names.includes(key)) names.push(key); });
+  return names;
+}
 function arcTitle(id){ const a=((D()||{}).arcs||[]).find(x=>x.id===id); return a? a.title : id; }
 function todayStr(){ const dt=new Date(); const p=n=>String(n).padStart(2,"0");
   return dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate()); }
@@ -692,7 +735,12 @@ function prepOf(){ const d=D(); return d? ensurePrep(d) : null; }
 function stageState(key){
   const d=D(); if(!d) return {state:"empty",pending:0};
   const p=ensurePrep(d);
-  if(key==="panorama") return p.panorama.read? {state:"done",pending:0} : {state:"pending",pending:1};
+  if(key==="panorama"){
+    const b=(d.forecast&&d.forecast.beats)||[];
+    if(!b.length) return {state:"empty",pending:0};
+    const n=b.filter(x=>!x.inclusion).length;
+    return {state: n? "pending":"done", pending:n};
+  }
   if(key==="tejer" || key==="tesoro" || key==="mapas"){
     const c = key==="tejer"? (p.weave||[]) : key==="tesoro"? (p.loot||[]) : (p.maps||[]);
     if(!c.length) return {state:"empty",pending:0};
@@ -700,7 +748,7 @@ function stageState(key){
     return {state: n? "pending":"done", pending:n};
   }
   if(key==="detalle"){
-    const b=(d.forecast&&d.forecast.beats)||[];
+    const b=beatsIn();
     if(!b.length) return {state:"empty",pending:0};
     const n=b.filter(x=>!x.detailDone).length;
     return {state: n? "pending":"done", pending:n};
@@ -773,14 +821,16 @@ function briefFor(m){
 }
 function tonightHTML(){
   if(!isSessionToday()) return "";
-  const d=D(); const starred=(d.forecast.beats||[]).filter(b=>b.star);
-  const list=(starred.length? starred : (d.forecast.beats||[])).map(b=>
+  const d=D(); const starred=beatsIn().filter(b=>b.star);
+  const list=(starred.length? starred : beatsIn()).map(b=>
     '<div class="beatline">★ <b>'+esc(b.title)+'</b> <span class="mut">· '+(b.minutes||0)+' '+t("min")+'</span></div>').join("");
   return '<div class="tonight"><h2">'+t("tonight")+" — "+esc(d.meta.sessionLabel||d.campaign.name)+'</h2>'
     + (list || '<p class="mut">'+t("eBeats")+'</p>')
     + '<button class="btn gold" data-act="tab" data-id="live" style="width:100%;margin-top:10px;min-height:52px;font-size:16px">'+t("tonightDoor")+' →</button></div>';
 }
-/* --- Stage 1 · PANORAMA: learn. Read-only beats; the only mark is his word. --- */
+/* --- Stage 1 · PANORAMA: learn, then choose. A short orientation, then the
+   beats themselves — numbered cards, each with its own brief, and the first
+   decision of the prep on the beat itself: Va / No va / Sin decidir. --- */
 function panoramaHTML(){
   const d=D(); const p=ensurePrep(d); const pn=p.panorama||{};
   const beats=(d.forecast&&d.forecast.beats)||[];
@@ -792,39 +842,56 @@ function panoramaHTML(){
     [pn.estMinutes? "≈ "+pn.estMinutes+" "+t("min") : "—", t("statLen")]];
   h+='<div class="statstrip wrap">'+stats.map(s2=>'<div class="statchip"><b>'+esc(String(s2[0]))+'</b><span>'+esc(s2[1])+'</span></div>').join("")+'</div>';
   if(npcs.length) h+='<p class="small" style="margin:8px 0 0">'+npcs.map(esc).join(" · ")+'</p>';
-  if(pn.overview) h+=String(pn.overview).split(/\n\s*\n/).map(par=>'<p class="rt measure" style="margin:10px 0 0">'+esc(par)+'</p>').join("");
+  const orient=pn.orientation || pn.overview || "";
+  if(orient) h+=String(orient).split(/\n\s*\n/).map(par=>'<p class="rt measure" style="margin:10px 0 0">'+esc(par)+'</p>').join("");
   h+='<label class="lbl">'+t("beatsReadonly")+'</label>';
   if(beats.length){
-    h+=beats.map(b=>'<div class="beatline"><div class="grow"><div class="rt btitle">'+esc(b.title)
-      + (b.fromBook? ' <span class="pill">'+t("book")+'</span>' : '')
-      + (b.arcId? ' <span class="pill">⌒ '+esc(arcTitle(b.arcId))+'</span>' : '')+'</div>'
-      + '<div class="mut">'+(b.minutes||0)+' '+t("min")+' · '+t("target")+'</div></div>'
-      + (b.star? '<span class="pill hot">★</span>' : '')+'</div>').join("");
+    h+=beats.map((b,i)=>{
+      const incl=b.inclusion||"";
+      const who=beatNpcs(b);
+      const anchor=b.fromBook? bookElName(b.fromBook) : "";
+      let tags="";
+      if(anchor) tags+='<span class="pill">'+t("book")+': '+esc(anchor)+'</span>';
+      if(b.arcId) tags+='<span class="pill">⌒ '+esc(arcTitle(b.arcId))+'</span>';
+      return '<div class="beatcard'+(incl==="out"?" out":"")+'" data-beatcard="'+esc(b.id)+'">'
+        + '<div class="bc-num">'+(i+1)+'</div><div class="bc-main">'
+        + '<div class="rt bc-title">'+esc(b.title)+'</div>'
+        + '<div class="bc-meta">'+(b.minutes||0)+' '+t("min")+' · '+t("target")
+        + (b.star? ' · ★ '+t("likely") : '')+'</div>'
+        + (who.length? '<div class="bc-who"><span class="mut">'+t("whosIn")+':</span> '+who.map(esc).join(" · ")+'</div>' : '')
+        + (tags? '<div class="bc-tags">'+tags+'</div>' : '')
+        + (beatBrief(b)? '<p class="rt measure bc-brief">'+esc(beatBrief(b))+'</p>' : '')
+        + '<div class="decrow bc-dec">'
+        + '<button class="btn small'+(incl==="in"?" act":"")+'" data-act="beat-incl" data-id="'+esc(b.id)+'" data-v="in">'+t("beatGo")+'</button>'
+        + '<button class="btn small'+(incl==="out"?" act":"")+'" data-act="beat-incl" data-id="'+esc(b.id)+'" data-v="out">'+t("beatNoGo")+'</button>'
+        + '<button class="btn small'+(!incl?" act":"")+'" data-act="beat-incl" data-id="'+esc(b.id)+'" data-v="">'+t("beatUndec")+'</button>'
+        + '</div></div></div>';
+    }).join("");
   } else h+='<p class="mut">'+t("eBeats")+'</p>';
-  h+='<div style="margin-top:12px"><button class="btn '+(pn.read?"":"gold")+'" data-act="pano-toggle">'
-    + (pn.read? "✓ " : "")+t("panoRead")+'</button>'
-    + (pn.read? ' <span class="mut">✓ '+t("done")+'</span>' : '')+'</div>';
   return h;
 }
 /* --- Stage 2 · TEJER: decide what enters the session, beat by beat --- */
 let weaveSel={}, lootSel={};
 function beatOptions(selId){
-  const d=D();
-  return ((d.forecast&&d.forecast.beats)||[]).map(b=>'<option value="'+esc(b.id)+'"'+(b.id===selId?" selected":"")+'>'+esc(b.title)+'</option>').join("");
+  /* a beat marked No va is never offered downstream (Phase 4.3) */
+  return beatsIn().map(b=>'<option value="'+esc(b.id)+'"'+(b.id===selId?" selected":"")+'>'+esc(b.title)+'</option>').join("");
 }
+function firstBeatIn(){ const b=beatsIn()[0]; return b? b.id : ""; }
+function outFlag(beatId){ return beatIsOut(beatId)? ' <span class="pill hot">'+t("outBeatFlag")+'</span>' : ''; }
 function candHTML(c){
   const d=D();
   let h='<div class="cand"><div class="rt cand-title">'+esc(c.title)+'</div>';
   if(c.why) h+='<p class="small" style="margin:4px 0 0"><span class="mut">'+t("whyL")+':</span> '+esc(c.why)+'</p>';
   if(!c.decision){
-    const def=weaveSel[c.id] || c.suggestedBeat || (((d.forecast||{}).beats||[])[0]||{}).id || "";
+    let def=weaveSel[c.id] || c.suggestedBeat || "";
+    if(!def || beatIsOut(def)) def=firstBeatIn();
     h+='<div class="decrow"><label class="lbl" style="margin:0">'+t("assignBeat")+'</label>'
       + '<select data-weave-sel="'+esc(c.id)+'">'+beatOptions(def)+'</select>'
       + '<span class="small mut" data-weave-cur="'+esc(c.id)+'">→ '+esc(beatTitle(def))+'</span></div>'
       + '<div class="decrow"><button class="btn gold small" data-act="weave-in" data-id="'+esc(c.id)+'">'+t("weaveIn")+'</button>'
       + '<button class="btn small" data-act="weave-out" data-id="'+esc(c.id)+'">'+t("leaveOut")+'</button></div>';
   } else if(c.decision==="in"){
-    h+='<div class="decrow"><span class="pill hot">✓ '+t("wovenIn")+' → '+esc(beatTitle(c.beat))+'</span>'
+    h+='<div class="decrow"><span class="pill hot">✓ '+t("wovenIn")+' → '+esc(beatTitle(c.beat))+'</span>'+outFlag(c.beat)
       + '<button class="btn small" data-act="weave-reset" data-id="'+esc(c.id)+'">'+t("changeDec")+'</button></div>';
   } else {
     h+='<div class="decrow"><span class="pill">'+t("leftOut")+'</span>'
@@ -860,7 +927,8 @@ function lootHTML(){
       + '<p class="rt" style="margin:4px 0 0;font-size:15.5px">'+esc(it.desc||"")+'</p>'
       + (it.why? '<p class="small" style="margin:4px 0 0"><span class="mut">'+t("whyL")+':</span> '+esc(it.why)+'</p>' : '');
     if(!it.decision){
-      const def=lootSel[it.id] || it.suggestedBeat || (((d.forecast||{}).beats||[])[0]||{}).id || "";
+      let def=lootSel[it.id] || it.suggestedBeat || "";
+      if(!def || beatIsOut(def)) def=firstBeatIn();
       h+='<div class="decrow"><label class="lbl" style="margin:0">'+t("assignBeat")+'</label>'
         + '<select data-loot-sel="'+esc(it.id)+'">'+beatOptions(def)+'</select>'
         + '<span class="small mut" data-loot-cur="'+esc(it.id)+'">→ '+esc(beatTitle(def))+'</span></div>'
@@ -868,7 +936,7 @@ function lootHTML(){
         + '<button class="btn small" data-act="loot-sheet" data-i="'+i+'">'+t("swap")+'</button>'
         + '<button class="btn small" data-act="loot-out" data-id="'+esc(it.id)+'">'+t("skip")+'</button></div>';
     } else if(it.decision==="in"){
-      h+='<div class="decrow"><span class="pill hot">✓ '+t("acceptedIn")+' → '+esc(beatTitle(it.beat))+'</span>'
+      h+='<div class="decrow"><span class="pill hot">✓ '+t("acceptedIn")+' → '+esc(beatTitle(it.beat))+'</span>'+outFlag(it.beat)
         + '<button class="btn small" data-act="loot-sheet" data-i="'+i+'">'+t("swap")+'</button>'
         + '<button class="btn small" data-act="loot-reset" data-id="'+esc(it.id)+'">'+t("changeDec")+'</button></div>';
     } else {
@@ -897,14 +965,14 @@ function mapasHTML(){
     h+='<div class="cand"><div class="rt cand-title">'+esc(m.name)+'</div>'
       + '<p class="rt" style="margin:4px 0 0;font-size:15.5px">'+esc(m.purpose||"")+'</p>'
       + '<p class="small" style="margin:4px 0 0"><span class="mut">'+t("gridL")+':</span> '+(m.gridCols||0)+' × '+(m.gridRows||0)
-      + ' · <span class="mut">'+t("assignBeat")+':</span> '+esc(beatTitle(m.beat))
+      + ' · <span class="mut">'+t("assignBeat")+':</span> '+esc(beatTitle(m.beat))+outFlag(m.beat)
       + (m.style? '<br><span class="mut">'+t("briefStyleL")+':</span> '+esc(m.style) : '')+'</p>';
     if(!m.decision){
       h+='<div class="decrow"><button class="btn gold small" data-act="map-in" data-id="'+esc(m.id)+'">'+t("choose")+'</button>'
         + '<button class="btn small" data-act="map-out" data-id="'+esc(m.id)+'">'+t("discard")+'</button></div>';
     } else if(m.decision==="in"){
       const opts=MAPSTATUS.map(s2=>'<option value="'+s2+'"'+(m.status===s2?" selected":"")+'>'+esc(mapStatusLabel(s2))+'</option>').join("");
-      h+='<div class="decrow"><span class="pill hot">✓ '+t("chosenL")+'</span>'
+      h+='<div class="decrow"><span class="pill hot">✓ '+t("chosenL")+'</span>'+outFlag(m.beat)
         + '<select data-map-status="'+esc(m.id)+'">'+opts+'</select>'
         + '<button class="btn small" data-act="map-sheet" data-i="'+i+'">'+t("detail")+'</button>'
         + '<button class="btn small" data-act="map-reset" data-id="'+esc(m.id)+'">'+t("changeDec")+'</button></div>'
@@ -941,8 +1009,9 @@ function detalleHTML(){
   /* per-beat detail: the woven threads, loot and maps live inside their beat */
   h+='<label class="lbl">'+t("forecast")+'</label>';
   const beats=(d.forecast&&d.forecast.beats)||[];
-  if(!beats.length) h+='<p class="mut">'+t("eBeats")+'</p>';
+  if(!beatsIn().length) h+='<p class="mut">'+t("eBeats")+'</p>';
   beats.forEach((b,i)=>{
+    if(b.inclusion==="out") return; /* a No va beat leaves Detalle entirely */
     const w=wovenFor(b.id);
     const secs=(d.secrets||[]).filter(s2=>s2.beat===b.id);
     let chips="";
@@ -950,10 +1019,11 @@ function detalleHTML(){
     w.loot.forEach(x=>{ chips+='<span class="wchip loot">✦ '+esc(x.name)+'</span>'; });
     w.maps.forEach(m=>{ chips+='<span class="wchip map">▦ '+esc(m.name)+' — '+esc(mapStatusLabel(m.status))+'</span>'; });
     secs.forEach(s2=>{ chips+='<span class="wchip secret">✧ '+esc(s2.text.length>64? s2.text.slice(0,64)+"…" : s2.text)+'</span>'; });
-    h+='<div class="beatblock"><div class="beatline"><div class="grow"><div class="rt btitle">'+esc(b.title)
-      + (b.fromBook? ' <span class="pill">'+t("book")+'</span>' : '')
-      + (b.arcId? ' <span class="pill">⌒ '+esc(arcTitle(b.arcId))+'</span>' : '')+'</div>'
-      + '<div class="mut">'+(b.minutes||0)+' '+t("min")+' · '+t("target")+'</div></div>'
+    const anchor=b.fromBook? bookElName(b.fromBook) : "";
+    h+='<div class="beatblock"><div class="beatline"><div class="grow"><div class="rt btitle">'+esc(b.title)+'</div>'
+      + '<div class="mut">'+(b.minutes||0)+' '+t("min")+' · '+t("target")
+      + (anchor? ' · '+t("book")+': '+esc(anchor) : '')
+      + (b.arcId? ' · ⌒ '+esc(arcTitle(b.arcId)) : '')+'</div></div>'
       + '<button class="star'+(b.star?" on":"")+'" data-act="star" data-i="'+i+'" aria-label="'+t("likely")+'">★</button>'
       + '<button class="btn small" data-act="beat-sheet" data-i="'+i+'">'+t("detail")+'</button>'
       + '<span class="sealwrap"><button class="sealbtn'+(b.detailDone?" on":"")+'" data-act="beat-detail" data-id="'+esc(b.id)+'" aria-label="'+t("detailDone")+'">'
@@ -966,8 +1036,10 @@ function detalleHTML(){
   h+='<label class="lbl">'+t("secrets")+'</label>';
   let sb="";
   (d.secrets||[]).forEach((s,i)=>{
-    const opts='<option value="">'+t("floating")+'</option>'+beats.map(b=>
+    let opts='<option value="">'+t("floating")+'</option>'+beatsIn().map(b=>
       '<option value="'+esc(b.id)+'"'+(s.beat===b.id?" selected":"")+'>'+esc(b.title)+'</option>').join("");
+    if(s.beat && beatIsOut(s.beat))
+      opts+='<option value="'+esc(s.beat)+'" selected>'+esc(beatTitle(s.beat))+' ('+t("outBeatFlag")+')</option>';
     sb+='<div class="secret"><p class="rt measure" style="margin:0 0 4px">'+esc(s.text)
       + (wovenSec[s.id]? ' <span class="pill hot">⌒ '+t("wovenShort")+'</span>' : '')+'</p>'
       + '<label class="lbl" style="margin-top:2px">'+t("assign")+'</label><select data-bind="secrets.'+i+'.beat">'+opts+'</select></div>';
@@ -986,7 +1058,7 @@ function detalleHTML(){
   if(!(d.cast||[]).length) cb='<p class="mut">'+t("eCast")+'</p>';
   h+=cb;
   /* rules — titles in the document; full text in the sheet */
-  const starred={}; beats.forEach(b=>{ if(b.star) starred[b.id]=1; });
+  const starred={}; beats.forEach(b=>{ if(b.star && b.inclusion!=="out") starred[b.id]=1; });
   h+='<label class="lbl">'+t("rules")+'</label>';
   let rb="";
   (d.rules||[]).forEach((r,i)=>{
@@ -1012,11 +1084,11 @@ function detalleHTML(){
 /* --- Stage 6 · MESA: the finished prep, summarized; En vivo consumes it --- */
 function mesaHTML(){
   const d=D(); const p=ensurePrep(d);
-  const beats=(d.forecast&&d.forecast.beats)||[];
+  const beats=beatsIn();
   const det=beats.filter(b=>b.detailDone).length;
-  const wIn=(p.weave||[]).filter(c=>c.decision==="in").length;
-  const lIn=(p.loot||[]).filter(x=>x.decision==="in").length;
-  const mIn=(p.maps||[]).filter(m=>m.decision==="in").length;
+  const wIn=(p.weave||[]).filter(c=>c.decision==="in" && !beatIsOut(c.beat)).length;
+  const lIn=(p.loot||[]).filter(x=>x.decision==="in" && !beatIsOut(x.beat)).length;
+  const mIn=(p.maps||[]).filter(m=>m.decision==="in" && !beatIsOut(m.beat)).length;
   let h='<p class="rt measure" style="margin-top:0">'
     + ((det||wIn||lIn||mIn)
       ? beats.length+" "+t("mesaBeats")+" · "+det+" "+t("mesaDetailed")+" · "+wIn+" "+t("mesaWoven")
@@ -1142,7 +1214,7 @@ function viewArcs(){
 }
 /* ---------- EN VIVO ---------- */
 function liveBeats(){
-  const beats=(D().forecast.beats||[]);
+  const beats=beatsIn(); /* a No va beat never reaches the table */
   const starred=beats.filter(b=>b.star);
   return starred.length? starred : beats;
 }
@@ -1172,9 +1244,9 @@ function viewLive(){
         const wv=wovenFor(b.id);
         const wn=wv.weave.length+wv.loot.length+wv.maps.length;
         return '<div class="beat'+(doneAt!=null?" done":"")+'"><b>'+esc(b.title)+'</b>'
-          + (b.arcId? ' <span class="pill">⌒ '+esc(arcTitle(b.arcId))+'</span>' : '')
-          + (wn? ' <span class="pill hot">⌒ '+wn+' '+t("wovenShort")+'</span>' : '')
           + ' <span class="mut">· '+(b.minutes||0)+' '+t("min")
+          + (b.arcId? ' · ⌒ '+esc(arcTitle(b.arcId)) : '')
+          + (wn? ' · ⌒ '+wn+' '+t("wovenShort") : '')
           + (doneAt!=null? ' · ✓ '+t("beatDone")+' '+fmtClock(doneAt) : '')+'</span>'
           + (doneAt==null? ' <button class="btn small" data-act="beat-done" data-id="'+esc(b.id)+'">✓</button>' : '')
           + '</div>';
@@ -1296,19 +1368,22 @@ document.addEventListener("click", e=>{
   else if(act==="stage-go"){ const k=el.dataset.id;
     if(k==="mesa"){ S.tab="live"; save(); render(); window.scrollTo(0,0); }
     else { render(); scrollToStage(k); } }
-  else if(act==="pano-toggle"){ const p=prepOf(); if(p){ p.panorama.read=!p.panorama.read; save(); render(); } }
+  else if(act==="beat-incl"){ const b=(D().forecast.beats||[]).find(x=>x.id===el.dataset.id);
+    if(b){ b.inclusion = el.dataset.v==="in"? "in" : el.dataset.v==="out"? "out" : null; save(); render(); } }
   else if(act==="drill-toggle"){ S.done.drill=!S.done.drill; save(); render(); }
   else if(act==="beat-detail"){ const b=(D().forecast.beats||[]).find(x=>x.id===el.dataset.id);
     if(b){ b.detailDone=!b.detailDone; save(); render(); } }
   else if(act==="weave-in"){ const p=prepOf(); const c=(p.weave||[]).find(x=>x.id===el.dataset.id);
-    if(c){ const bid=weaveSel[c.id] || c.suggestedBeat || (((D().forecast||{}).beats||[])[0]||{}).id;
+    if(c){ let bid=weaveSel[c.id] || c.suggestedBeat || "";
+      if(!bid || beatIsOut(bid)) bid=firstBeatIn();
       if(bid){ c.decision="in"; c.beat=bid; save(); render(); } } }
   else if(act==="weave-out"){ const p=prepOf(); const c=(p.weave||[]).find(x=>x.id===el.dataset.id);
     if(c){ c.decision="out"; c.beat=null; save(); render(); } }
   else if(act==="weave-reset"){ const p=prepOf(); const c=(p.weave||[]).find(x=>x.id===el.dataset.id);
     if(c){ c.decision=null; c.beat=null; save(); render(); } }
   else if(act==="loot-in"){ const p=prepOf(); const it=(p.loot||[]).find(x=>x.id===el.dataset.id);
-    if(it){ const bid=lootSel[it.id] || it.suggestedBeat || (((D().forecast||{}).beats||[])[0]||{}).id;
+    if(it){ let bid=lootSel[it.id] || it.suggestedBeat || "";
+      if(!bid || beatIsOut(bid)) bid=firstBeatIn();
       if(bid){ it.decision="in"; it.beat=bid; save(); render(); } } }
   else if(act==="loot-out"){ const p=prepOf(); const it=(p.loot||[]).find(x=>x.id===el.dataset.id);
     if(it){ it.decision="out"; it.beat=null; save(); render(); } }

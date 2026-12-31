@@ -294,11 +294,15 @@ w.DMC.state.tab = "prep"; w.DMC._render();
 ok(w.document.querySelectorAll(".doc .knot").length === 6, "the thread carries a knot per stage (6)");
 ok(w.document.querySelectorAll(".knot.next").length === 1, "exactly one next knot before any decision");
 ok(w.document.querySelector('[data-stage="panorama"] .knot').classList.contains("next"),
-  "panorama is next until it is read");
-w.document.querySelector('[data-act="pano-toggle"]').click();
-ok(w.DMC.state.data.prep.panorama.read === true, "the Lo leí seal is his word, stored in the pack");
+  "panorama is next until its beats are decided");
+PACK3.forecast.beats.forEach(b => {
+  const btn = w.document.querySelector('[data-beatcard="' + b.id + '"] [data-act="beat-incl"][data-v="in"]');
+  if (btn) btn.click();
+});
+ok(w.DMC.state.data.forecast.beats.every(b => b.inclusion === "in"),
+  "the Va decision on each beat is stored in the pack");
 ok(w.document.querySelector('[data-stage="panorama"] .knot').classList.contains("done"),
-  "reading seals the panorama knot");
+  "deciding every beat seals the panorama knot");
 ok(w.document.querySelector('[data-stage="tejer"] .knot').classList.contains("next"),
   "the next knot advances to Tejer");
 ok(w.document.querySelectorAll(".knot.next").length === 1, "still exactly one next knot");
@@ -390,7 +394,9 @@ ok(pano.textContent.includes(PACK3.prep.panorama.overview.slice(0, 40)), "panora
 ok(pano.querySelectorAll("[data-act='star']").length === 0 &&
    pano.querySelectorAll("textarea").length === 0 &&
    pano.querySelectorAll("[data-act='weave-in']").length === 0,
-  "panorama is read-only: no stars, no editors, no choices");
+  "panorama carries no detail controls: no stars, no editors, no weave buttons");
+ok(pano.querySelectorAll("[data-act='beat-incl']").length === PACK3.forecast.beats.length * 3,
+  "since 4.3 the one decision panorama owns is the beats' own: Va / No va / Sin decidir on every beat");
 const tej = w.document.querySelector('[data-stage="tejer"]');
 ok(tej.querySelectorAll("[data-act='weave-in']").length === PACK3.prep.weave.length,
   "tejer offers one choice card per candidate (" + PACK3.prep.weave.length + ")");
@@ -515,6 +521,98 @@ lsel.value = otherBeatL.id;
 lsel.dispatchEvent(new w.Event("change", { bubbles: true }));
 ok(lcur.textContent.includes(otherBeatL.title),
   "changing the tesoro picker updates the named beat beside it");
+w.close();
+
+/* 21 — Phase 4.3: choosable beats, numbered cards, a real brief per beat.
+   Pack v4 imports; a No va beat leaves every downstream surface; an item
+   already assigned to it is flagged, never deleted; v3 degrades honestly. */
+const PACK4 = JSON.parse(fs.readFileSync("/home/hatch/workspace/dm-companion-pack/pack-2027-01-03-v4.json", "utf8"));
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK4))) === true, "pack v4 imports");
+w.DMC.state.tab = "prep"; w.DMC._render();
+const pano4 = w.document.querySelector('[data-stage="panorama"]');
+const cards4 = [...pano4.querySelectorAll(".beatcard")];
+ok(cards4.length === PACK4.forecast.beats.length, "panorama renders one numbered card per beat");
+PACK4.forecast.beats.forEach((b, i) => {
+  const card = cards4[i];
+  ok(card.querySelector(".bc-num").textContent.trim() === String(i + 1),
+    "card " + (i + 1) + " carries its big number");
+  ok(card.querySelector(".bc-title").textContent === b.title,
+    "card " + (i + 1) + " title is the beat title alone — the book tag no longer runs into it");
+  ok((card.querySelector(".bc-brief") || { textContent: "" }).textContent.trim().length >= 120,
+    "beat " + (i + 1) + " carries a real brief, not a TLDR (" + b.id + ")");
+  ok(card.querySelectorAll("[data-act='beat-incl']").length === 3,
+    "beat " + (i + 1) + " is choosable on the beat itself: Va / No va / Sin decidir");
+});
+ok(!pano4.textContent.includes("El segundo movimiento es el camino"),
+  "the old three-paragraph overview no longer renders as the brief");
+ok(pano4.textContent.includes("En escena") &&
+   pano4.querySelector('[data-beatcard="b-torre"]').textContent.includes("Sir Talavar"),
+  "cards name who is in the beat");
+ok(w.DMC.stageState("panorama").pending === PACK4.forecast.beats.length &&
+   w.DMC.stageState("panorama").state === "pending",
+  "fresh v4 pack: every beat pending its decision");
+/* decide: b-pantano No va, the rest Va */
+w.document.querySelector('[data-beatcard="b-pantano"] [data-act="beat-incl"][data-v="out"]').click();
+ok(w.DMC.state.data.forecast.beats.find(b => b.id === "b-pantano").inclusion === "out",
+  "the No va decision is stored on the beat in the pack");
+ok(w.document.querySelector('[data-beatcard="b-pantano"]').classList.contains("out"),
+  "a No va beat renders struck through in Panorama");
+PACK4.forecast.beats.forEach(b => {
+  if (b.id === "b-pantano") return;
+  w.document.querySelector('[data-beatcard="' + b.id + '"] [data-act="beat-incl"][data-v="in"]').click();
+});
+ok(w.DMC.stageState("panorama").state === "done" && w.DMC.stageState("panorama").pending === 0,
+  "counter math: decided beats complete Panorama, none pending");
+/* downstream exclusion */
+const tejSel = w.document.querySelector("[data-weave-sel]");
+ok(tejSel !== null && ![...tejSel.options].some(o => o.value === "b-pantano"),
+  "the No va beat is absent from the Tejer beat picker");
+const det4 = w.document.querySelector('[data-stage="detalle"]');
+ok(!det4.textContent.includes("Cruce del pantano"), "the No va beat has no block in Detalle");
+ok(det4.textContent.includes("La Torre Torcida"), "beats that are in keep their Detalle blocks");
+const secSel = det4.querySelector('select[data-bind^="secrets."]');
+ok(secSel !== null && ![...secSel.options].some(o => o.value === "b-pantano"),
+  "the No va beat is absent from the Detalle secret assignment");
+ok(det4.textContent.includes("Bavlorna Blightstraw DRAFT") && !det4.textContent.includes("BlightstrawDRAFT"),
+  "cast names and their DRAFT tags are separated in Detalle");
+w.DMC.state.tab = "live"; w.DMC._render();
+ok(!w.document.querySelector(".rail").textContent.includes("Cruce del pantano") &&
+   w.document.querySelector(".rail").textContent.includes("La Torre Torcida"),
+  "the No va beat is absent from the En vivo rail");
+/* an item already assigned to a beat that goes No va: flagged, never deleted */
+w.DMC.state.tab = "prep"; w.DMC._render();
+w.document.querySelector("[data-act='weave-in'][data-id='w-venda']").click();
+const vendaBeat = w.DMC.state.data.prep.weave.find(c => c.id === "w-venda").beat;
+w.document.querySelector('[data-beatcard="' + vendaBeat + '"] [data-act="beat-incl"][data-v="out"]').click();
+const vendaCard = [...w.document.querySelectorAll('[data-stage="tejer"] .cand')]
+  .find(el => el.textContent.includes("La venda de Tlahco"));
+ok(!!vendaCard && vendaCard.textContent.includes("en un tiempo fuera"),
+  "an item assigned to a beat that went No va renders flagged 'en un tiempo fuera'");
+ok(w.DMC.state.data.prep.weave.find(c => c.id === "w-venda").decision === "in",
+  "…and its decision survives in the data — nothing is silently deleted");
+/* inclusion round-trips */
+const exported4 = JSON.parse(JSON.stringify(w.DMC.state.data));
+w.close();
+w = boot();
+ok(w.DMC.importPack(exported4) === true, "pack v4 re-imports after beat decisions");
+ok(w.DMC.state.data.forecast.beats.find(b => b.id === "b-pantano").inclusion === "out",
+  "the No va decision survives the export/import round-trip");
+w.close();
+/* v3 degradation: briefs from forecast notes, who's-in derived, all undecided */
+w = boot();
+ok(w.DMC.importPack(JSON.parse(JSON.stringify(PACK3))) === true, "pack v3 still imports (4.3)");
+w.DMC.state.tab = "prep"; w.DMC._render();
+const pano3 = w.document.querySelector('[data-stage="panorama"]');
+ok(pano3.querySelectorAll(".beatcard").length === PACK3.forecast.beats.length,
+  "a v3 pack renders the same numbered cards");
+const torre3 = pano3.querySelector('[data-beatcard="b-torre"]');
+ok(torre3.querySelector(".bc-brief").textContent.includes("Sir Talavar"),
+  "v3 degradation: the brief falls back to the beat's forecast notes");
+ok(torre3.textContent.includes("Talavar"),
+  "v3 degradation: who's-in is derived from the cast + forecast text");
+ok(w.DMC.stageState("panorama").pending === PACK3.forecast.beats.length,
+  "v3 degradation: every beat starts undecided");
 w.close();
 
 console.log("SMOKE: " + pass + " pass, " + fail + " fail");

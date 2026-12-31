@@ -481,3 +481,74 @@ change). Spoiler grep (word-boundary, pack proper names) over `docs/`:
 zero hits — the sweep flags only generic words and the "D&D Beyond Maps"
 platform name, as in Phase 4. NOT proven here: the label on Victor's real
 phone — it joins owed-check #0 in STATE.md.
+
+## Phase 4.3 — Choosable beats, a real brief (2026-12-31; shell stays v4)
+
+Victor's correction (2026-12-30 23:59): he could no longer choose which
+beats; he still couldn't tell which beats were in, clearly; and he wanted
+the brief of what's next in beats — he got "TLDR vibes."
+
+**Fix**
+
+1. **Beats are choosable in Panorama.** The decision moved onto the beat
+   itself: Va / No va / Sin decidir (default), stored on the beat as
+   `inclusion` ("in" / "out" / null), so it round-trips through
+   export/import like `star` and `detailDone` do. Panorama's stage now
+   completes when every beat has a decision, and its counter counts
+   undecided beats. The old "Lo leí" seal is retired as the completion
+   mechanism (the `panorama.read` field stays in the data, unused). A
+   beat marked No va is struck through in Panorama and excluded
+   everywhere downstream: the Tejer/Tesoro beat pickers (picker defaults
+   and the weave/loot handlers now fall back to the first included beat),
+   the Detalle beat blocks and secret assignment (a secret already
+   assigned to an out beat keeps it as its current value, marked
+   "(fuera)"), the Mesa counts, the "Esta noche" card and the En vivo
+   rail. Candidates, loot and maps already assigned to a beat that later
+   goes No va stay assigned in the data and render flagged
+   "en un tiempo fuera" in their stage — never silently deleted.
+2. **Beats read as beats.** Panorama's beat list is now numbered cards:
+   a big serif beat number, the title ALONE on its line, a meta line
+   (minutes · target · star), a "En escena" line naming who is in the
+   beat, and the book-anchor tag — the sourcebook element's own name
+   ("El Libro: La Torre Torcida (Slanty Tower)") — in its own tag row.
+   The title/tag concatenation the fingerprint caught is fixed at the
+   root and swept everywhere it occurred: `draftTag()` now leads with a
+   space (Detalle cast lines read "Bavlorna Blightstraw DRAFT", not
+   "BlightstrawDRAFT"), Detalle beat blocks and the Live rail moved
+   their pills into the meta line behind " · " separators.
+3. **A real brief, not a TLDR.** The three-paragraph panorama overview
+   is gone from the pack. In its place: a 2–3 line orientation (where
+   the party is, where the night is heading, what hangs over it) and a
+   2–4 sentence DM-brief PER BEAT — what happens, who is there, what it
+   sets up or pays off, what to watch for — plus an authored who's-in
+   list per beat. Briefs were authored ONLY from pack v3 and
+   `sourcebook-research.md` (the tower's recapture branch, Agdon's
+   rob-don't-murder temperature and the multiattack cap, the O'-Wells,
+   Downfall's coup baron / Morgort / the darkling merchants, Bavlorna's
+   lornlings, three chores and widdershins weakness); nothing invented.
+
+**Pack v4** — `pack-2027-01-03-v4.json` (75,250 B), built by
+`build-pack-v4.py` from v3: packVersion 4; `prep.panorama.overview`
+replaced by `orientation` (437 chars); each beat gains `inclusion:
+null`, `brief` (357–816 chars) and `npcs`. The builder asserts every
+decision in v3 is still null and verifies section-by-section that
+everything else is identical to v3. The app still imports v2/v3 packs:
+their beats get cards too — briefs fall back to the forecast notes and
+who's-in is derived from the cast + panorama roster matched against
+beat title + notes.
+
+**Verification**
+
+- Smoke harness: 234 checks, 0 failures — run twice, identical (186
+  prior; §16 now seals Panorama by deciding its beats and §18 expects
+  the inclusion controls; new §21 adds 47: card structure with the title
+  standing alone, brief ≥120 chars per beat, the counter math, No va
+  exclusion from pickers/Detalle/Live, the flagged assignment
+  round-trip, v3 degradation).
+- Spoiler grep (word-boundary, pack proper names) over `docs/`: zero
+  hits.
+- index.html is 98,218 B against the 120,000 B pin. Shell stays v4 —
+  version.json untouched.
+- NOT proven here: the beat cards on Victor's real phone — the big
+  numbers, the struck-through No va, the Va/No va buttons under his
+  thumb. It extends owed-check #0 in STATE.md.

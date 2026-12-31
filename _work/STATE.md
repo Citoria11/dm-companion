@@ -11,8 +11,13 @@ Facts only. Every work brief starts here.
 - **Preparación is a staged journey (Phase 4):** a stage rail — Panorama →
   Tejer → Tesoro → Mapas → Detalle → Mesa — over one document whose red thread
   now carries a knot per STAGE, sealing as that stage's decisions complete.
-  Panorama = read-only DM-eyes overview (beats + stats strip + book anchor;
-  completes on his "Lo leí" seal). Tejer/Tesoro/Mapas = decision cards
+  Panorama = a short orientation + the beats themselves as numbered cards,
+  each with its own DM-brief and who's-in line (Phase 4.3; completes when
+  every beat carries his inclusion decision — Va / No va / Sin decidir,
+  stored on the beat as `inclusion`; a No va beat is struck through and
+  excluded from every downstream picker, Detalle, Mesa and the Live rail,
+  while items already assigned to it render flagged "en un tiempo fuera").
+  Tejer/Tesoro/Mapas = decision cards
   (weave/accept-or-swap/choose; each stage completes when every candidate has
   a decision, with a "sin decidir" counter). Detalle = the old prep document
   reorganized per beat, woven choices visible inside their beat, per-beat
@@ -46,16 +51,21 @@ Facts only. Every work brief starts here.
   and watch values DISPLAY as wrapped reading text and EDIT in the sheet,
   and a recovered thing wears a crimson wax-seal stamp in display mode. Arcos are thread cards: serif
   premise, stitched seed checkboxes, state as a seal, detail in the sheet.
-- **Current pack: v3** (`~/workspace/dm-companion-pack/pack-2027-01-03-v3.json`)
-  — everything in v2, plus the authored `prep` layer for the Jan 3 session:
-  panorama (module/section anchor, ≈240 min, 5 NPCs, 3-paragraph DM-eyes
-  overview), 17 tejido candidates (6 biblioteca loose threads, 2 choosable
-  secrets, 9 backstory/arc hooks — each with a one-line why and a suggested
-  beat), 4 fixed secrets shown as fixed, 6 loot suggestions (level-3,
-  book-flavored), 3 map suggestions with grid sizes and style notes. ALL
-  decisions start null — drafts for Victor to decide on. The v1/v2 pack files
-  stay untouched alongside it; both still import (v2 degrades via the
-  generated prep layer; v1 likewise).
+- **Current pack: v4** (`~/workspace/dm-companion-pack/pack-2027-01-03-v4.json`,
+  built by `build-pack-v4.py` from v3) — everything in v3, with Panorama
+  rewritten per Phase 4.3: the 3-paragraph overview replaced by a 2–3 line
+  `orientation`, and every beat carrying `inclusion: null` (Sin decidir),
+  an authored 2–4 sentence `brief` and an authored `npcs` list — briefs
+  drawn only from v3 + `sourcebook-research.md`. v3's content otherwise
+  verified identical section-by-section by the builder: panorama
+  (module/section anchor, ≈240 min, 5 NPCs), 17 tejido candidates (6
+  biblioteca loose threads, 2 choosable secrets, 9 backstory/arc hooks —
+  each with a one-line why and a suggested beat), 4 fixed secrets shown as
+  fixed, 6 loot suggestions (level-3, book-flavored), 3 map suggestions
+  with grid sizes and style notes. ALL decisions start null — drafts for
+  Victor to decide on. The v1/v2/v3 pack files stay untouched alongside
+  it; all still import (v2 degrades via the generated prep layer; v3
+  beats get briefs from their forecast notes and derived who's-in).
 - **Repo:** `Citoria11/dm-companion` (created via the browser route after the
   connector's 403; local: this folder). Pushes go through the connector.
 - **Served tree = `docs/` only** (GitHub Pages serves /docs). Everything else
@@ -94,7 +104,7 @@ Facts only. Every work brief starts here.
 
 ## The rig (_work/harness/)
 
-- `node _work/harness/smoke.js` — 186 checks: boot/import render of all six
+- `node _work/harness/smoke.js` — 234 checks: boot/import render of all six
   views, spotlight glow logic, pack round-trip (incl. arc edits), publish-bundle
   gate, version trio, size pin, grimoire token sanity (biblioteca hexes stay
   out), fold persistence across imports, the "Esta noche" card's date logic,
@@ -109,7 +119,16 @@ Facts only. Every work brief starts here.
   knots tracking STAGE completion; Phase 4.1: the stats-strip wrap CSS pins,
   all four panorama stats rendering in the wrapping strip, and the Tejer
   picker's named beat + its live update on change; Phase 4.2: the same
-  named-beat + live-update checks for the Tesoro picker.
+  named-beat + live-update checks for the Tesoro picker; Phase 4.3:
+  Panorama seals by beat decisions (§16 adapted), the inclusion controls
+  (§18), and §21 — pack v4 card structure (big number, title standing
+  alone, per-beat brief ≥120 chars, Va/No va/Sin decidir on the beat),
+  the counter math, No va exclusion from the Tejer picker, Detalle
+  blocks and secret assignment and the En vivo rail, the
+  "en un tiempo fuera" flag on an item whose beat went out (decision
+  preserved), the inclusion round-trip, the cast/DRAFT separator, and
+  the v3 degradation (brief = forecast notes, who's-in derived, all
+  beats undecided).
   jsdom is borrowed from the biblioteca harness's node_modules (absolute path).
 - Run it twice before any push (playbook rule).
 
@@ -133,6 +152,11 @@ Facts only. Every work brief starts here.
    stats in a 2×2 grid at his phone's width with no sideways scroll, and a
    Tejer card's chosen beat readable as text beside its picker — and the
    4.2 equivalent: a Tesoro card's chosen beat readable beside its picker.
+   Includes the 4.3 re-check: Panorama's beat cards on the real phone —
+   big numbers readable at a glance, each beat's brief legible as a brief
+   (not a summary), the Va / No va / Sin decidir buttons thumb-sized, a
+   No va beat's strike-through unmistakable, and the "en un tiempo fuera"
+   flag readable on an item whose beat went out.
 0b. **(Phase 3 + 3.1) Victor's own readability verdict + the Cofre
    re-check:** Victor reads a full prep session on the S25 in both schemes —
    serif at the default 17px and at his chosen letter step, parchment in
